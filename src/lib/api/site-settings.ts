@@ -52,6 +52,7 @@ export interface PublicSiteSettings {
   hotline: string;
   support_email: string;
   working_hours: string;
+  faqs_list: Array<{ question: string; answer: string }>;
   zalo_url: string;
   fanpage_url: string;
   community_group_url: string;
@@ -150,6 +151,7 @@ export const DEFAULT_PUBLIC_SETTINGS: PublicSiteSettings = {
   hotline: SUPPORT_INFO.hotline,
   support_email: SUPPORT_INFO.email,
   working_hours: SUPPORT_INFO.workingHours,
+  faqs_list: [],
   zalo_url: SUPPORT_INFO.zaloUrl,
   fanpage_url: SUPPORT_INFO.fanpageUrl,
   community_group_url: SUPPORT_INFO.communityGroupUrl,
@@ -211,6 +213,7 @@ export const siteSettingsApi = {
           return {
             ...DEFAULT_PUBLIC_SETTINGS,
             ...data,
+            faqs_list: Array.isArray(data.faqs_list) ? data.faqs_list : [],
             homepage_sections:
               Array.isArray(data.homepage_sections) &&
               data.homepage_sections.length > 0

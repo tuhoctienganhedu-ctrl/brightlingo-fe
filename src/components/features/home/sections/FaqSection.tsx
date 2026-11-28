@@ -5,7 +5,7 @@ import Link from "next/link";
 import { ChevronDown } from "lucide-react";
 import { Container } from "@/components/common/Container";
 import { cn } from "@/lib/utils";
-import { FAQ_ITEMS, type FaqItem } from "../data/faq.data";
+import type { FaqItem } from "../data/faq.data";
 
 const POLICY_LINKS = [
   { label: "Chính sách thanh toán", href: "/chinh-sach-thanh-toan" },
@@ -27,12 +27,14 @@ export function FaqSection({
   id = "chinh-sach",
   title = "Câu hỏi thường gặp & Chính sách",
   subtitle = "Đọc trước khi mua để yên tâm. Còn thắc mắc? Gửi yêu cầu bên dưới, chúng tôi gọi lại cho bạn.",
-  items = FAQ_ITEMS,
-  defaultOpenId = "faq-payment",
+  items = [],
+  defaultOpenId,
   className,
 }: FaqSectionProps) {
   // Quản lý trạng thái mở/đóng item, mặc định mở item đầu tiên giống ảnh mẫu
-  const [openId, setOpenId] = React.useState<string | null>(defaultOpenId);
+  const [openId, setOpenId] = React.useState<string | null>(
+    defaultOpenId !== undefined ? defaultOpenId : (items[0]?.id ?? null),
+  );
 
   const toggleItem = (itemId: string) => {
     setOpenId((prev) => (prev === itemId ? null : itemId));
@@ -62,7 +64,8 @@ export function FaqSection({
           </ul>
         </div>
 
-        {/* Cột phải: accordion */}
+        {/* Cột phải: accordion (dữ liệu từ CMS) */}
+        {items.length > 0 && (
         <div className="space-y-3">
           {items.map((item) => {
             const isOpen = openId === item.id;
@@ -112,6 +115,7 @@ export function FaqSection({
             );
           })}
         </div>
+        )}
       </Container>
     </section>
   );

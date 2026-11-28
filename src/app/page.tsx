@@ -69,7 +69,14 @@ async function HomePageContent() {
               />
             );
           case "faq":
-            return <FaqSection key={section.id} />;
+            return (
+              <FaqSection
+                key={section.id}
+                items={(settings.faqs_list || [])
+                  .filter((faq) => faq.question?.trim() && faq.answer?.trim())
+                  .map((faq, index) => ({ id: `faq-${index}`, question: faq.question, answer: faq.answer }))}
+              />
+            );
           case "consultation":
             return (
               <ConsultationSection
