@@ -1,7 +1,6 @@
 import { httpClient } from "./http-client";
 import { getApiBaseUrl } from "./config";
 import {
-  MOCK_COURSES,
   COURSE_CATEGORIES,
   type Course,
   type CourseCategory,
@@ -81,20 +80,18 @@ export const courseApi = {
           `${backendUrl}/api/courses${query}`,
           options?.cached ? {} : { cache: "no-store" },
         );
-        if (data && Array.isArray(data) && data.length > 0) {
+        if (data && Array.isArray(data)) {
           return data
             .filter((item) => !item.status || item.status.toUpperCase() === "PUBLISHED")
             .map((item) => ({ ...item, image: sanitizeImageUrl(item.image) }));
         }
       } catch (error) {
-        console.warn(`[courseApi.getAll] Không kết nối được backend, dùng dữ liệu dự phòng:`, error);
+        console.warn(`[courseApi.getAll] Không kết nối được backend:`, error);
       }
     }
 
-    if (categoryId && categoryId !== "all") {
-      return MOCK_COURSES.filter((c) => c.categoryId === categoryId);
-    }
-    return MOCK_COURSES as Course[];
+    // Không có dữ liệu thật thì trả về danh sách rỗng (không hiển thị khóa học mẫu)
+    return [];
   },
 
   /**

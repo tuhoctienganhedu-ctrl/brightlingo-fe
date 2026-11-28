@@ -9,7 +9,6 @@ import { courseApi } from "@/lib/api/course";
 import { CourseCard } from "../components/CourseCard";
 import {
   COURSE_CATEGORIES,
-  MOCK_COURSES,
   type Course,
   type CourseCategory,
 } from "../data/courses.data";
@@ -17,7 +16,7 @@ import {
 export interface CoursesSectionProps {
   /**
    * Cho phép truyền data từ Server Component hoặc API.
-   * Nếu không truyền, mặc định sẽ dùng mock data chuẩn và tự động revalidate từ API Backend.
+   * Nếu không truyền, mặc định là danh sách rỗng và tự động đồng bộ từ API Backend.
    */
   initialCourses?: Course[];
   categories?: CourseCategory[];
@@ -26,7 +25,7 @@ export interface CoursesSectionProps {
 }
 
 export function CoursesSection({
-  initialCourses = MOCK_COURSES as Course[],
+  initialCourses = [],
   categories = COURSE_CATEGORIES as CourseCategory[],
   className,
   isAllPage: isAllPageProp,
@@ -155,14 +154,20 @@ export function CoursesSection({
           </div>
         ) : (
           <div className="mt-10 flex flex-col items-center justify-center rounded-2xl border border-dashed border-border bg-cream py-14 text-center">
-            <p className="text-base text-muted-foreground">Chưa có khóa học nào trong danh mục này.</p>
-            <button suppressHydrationWarning
-              type="button"
-              onClick={handleResetFilter}
-              className="mt-3 min-h-11 px-6 py-2.5 rounded-xl bg-primary text-white text-base font-semibold hover:bg-primary/90 shadow-sm transition-colors cursor-pointer"
-            >
-              Xem tất cả khóa học
-            </button>
+            {coursesList.length === 0 ? (
+              <p className="text-base text-muted-foreground">Hiện chưa có khóa học nào. Vui lòng quay lại sau.</p>
+            ) : (
+              <>
+                <p className="text-base text-muted-foreground">Chưa có khóa học nào trong danh mục này.</p>
+                <button suppressHydrationWarning
+                  type="button"
+                  onClick={handleResetFilter}
+                  className="mt-3 min-h-11 px-6 py-2.5 rounded-xl bg-primary text-white text-base font-semibold hover:bg-primary/90 shadow-sm transition-colors cursor-pointer"
+                >
+                  Xem tất cả khóa học
+                </button>
+              </>
+            )}
           </div>
         )}
       </Container>
