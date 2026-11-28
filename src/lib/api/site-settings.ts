@@ -52,9 +52,6 @@ export interface PublicSiteSettings {
   hotline: string;
   support_email: string;
   working_hours: string;
-  vietqr_bank_code: string;
-  vietqr_account_number: string;
-  vietqr_account_name: string;
   zalo_url: string;
   fanpage_url: string;
   community_group_url: string;
@@ -153,9 +150,6 @@ export const DEFAULT_PUBLIC_SETTINGS: PublicSiteSettings = {
   hotline: SUPPORT_INFO.hotline,
   support_email: SUPPORT_INFO.email,
   working_hours: SUPPORT_INFO.workingHours,
-  vietqr_bank_code: "MBBANK",
-  vietqr_account_number: "0399046519",
-  vietqr_account_name: "HA VAN MANH",
   zalo_url: SUPPORT_INFO.zaloUrl,
   fanpage_url: SUPPORT_INFO.fanpageUrl,
   community_group_url: SUPPORT_INFO.communityGroupUrl,
