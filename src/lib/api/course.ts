@@ -124,6 +124,29 @@ export const courseApi = {
   },
 
   /**
+   * Lấy đúng danh sách danh mục thật đang hiển thị trong DB (không dùng danh mục dự phòng hardcode).
+   */
+  getRealCategories: async (
+    options?: { cached?: boolean },
+  ): Promise<CourseCategory[]> => {
+    const backendUrl = getApiBaseUrl();
+    if (!backendUrl) return [];
+
+    try {
+      const data = await httpClient<CourseCategory[]>(
+        `${backendUrl}/api/categories`,
+        options?.cached ? {} : { cache: "no-store" },
+      );
+      if (Array.isArray(data)) {
+        return data.filter((item) => Boolean(item?.name?.trim()));
+      }
+    } catch {
+      // Trả về rỗng nếu chưa có dữ liệu hoặc lỗi mạng
+    }
+    return [];
+  },
+
+  /**
    * Gửi thống kê lượt xem trang thực tế
    */
   trackView: async (slug: string): Promise<void> => {

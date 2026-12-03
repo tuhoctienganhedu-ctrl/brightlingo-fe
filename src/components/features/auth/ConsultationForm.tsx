@@ -17,6 +17,7 @@ import {
   type ConsultationResponse,
 } from "@/lib/api/consultation";
 import { courseApi } from "@/lib/api/course";
+import type { CourseCategory } from "@/components/features/home/data/courses.data";
 
 export interface ConsultationFormProps {
   onSuccess?: (res: ConsultationResponse) => void;
@@ -24,30 +25,27 @@ export interface ConsultationFormProps {
   source?: string; // Nguồn trang điền: "Trang chủ", "Trang đăng ký", etc.
 }
 
-const GENERAL_CONSULTATION_OPTION =
-  "Tư vấn lộ trình học phù hợp (Chưa rõ mục tiêu)";
-
 export const ConsultationForm: React.FC<ConsultationFormProps> = ({
   onSuccess,
   className,
   source,
 }) => {
   const [isSubmitting, setIsSubmitting] = React.useState(false);
-  const [courseTitles, setCourseTitles] = React.useState<string[]>([]);
+  const [categoryOptions, setCategoryOptions] = React.useState<CourseCategory[]>(
+    [],
+  );
 
   React.useEffect(() => {
     let isMounted = true;
     courseApi
-      .getAll(undefined, { cached: false })
-      .then((courses) => {
-        if (!isMounted || !Array.isArray(courses)) return;
-        const publishedTitles = courses
-          .map((course) => course.title?.trim())
-          .filter((title): title is string => Boolean(title));
-        setCourseTitles(publishedTitles);
+      .getRealCategories({ cached: false })
+      .then((categories) => {
+        if (!isMounted) return;
+        setCategoryOptions(categories);
       })
       .catch(() => {
-        // Không fallback về danh sách khóa học giả khi API chưa có dữ liệu
+        if (!isMounted) return;
+        setCategoryOptions([]);
       });
 
     return () => {
@@ -179,7 +177,7 @@ export const ConsultationForm: React.FC<ConsultationFormProps> = ({
         )}
       </div>
 
-      {/* Row 3: Khóa học quan tâm (chỉ lấy dữ liệu thật từ API, bỏ danh sách hardcode) */}
+      {/* Row 3: Khóa học quan tâm (trống mặc định, chỉ đổ danh mục khóa học thật từ DB) */}
       <div className="space-y-1.5">
         <div className="flex items-center justify-between">
           <Label
@@ -196,22 +194,19 @@ export const ConsultationForm: React.FC<ConsultationFormProps> = ({
           <select
             suppressHydrationWarning
             id="consultation-course"
-            disabled={isSubmitting}
+            disabled={isSubmitting || categoryOptions.length === 0}
             className={cn(
               "flex h-12 w-full cursor-pointer appearance-none rounded-lg border border-input bg-white px-3.5 pr-10 text-base text-ink transition-colors focus:border-primary focus:outline-none focus:ring-3 focus:ring-primary/15 disabled:cursor-not-allowed disabled:opacity-50",
               errors.courseInterest && "border-rose-400 focus:ring-rose-200"
             )}
             {...register("courseInterest")}
           >
-            <option value="">-- Chọn Ebook / Khóa học quan tâm --</option>
-            {courseTitles.map((title) => (
-              <option key={title} value={title}>
-                {title}
+            <option value="" hidden />
+            {categoryOptions.map((category) => (
+              <option key={category.id} value={category.name}>
+                {category.name}
               </option>
             ))}
-            <option value={GENERAL_CONSULTATION_OPTION}>
-              {GENERAL_CONSULTATION_OPTION}
-            </option>
           </select>
           <ChevronDown className="pointer-events-none absolute right-3.5 top-1/2 size-4 -translate-y-1/2 text-slate-500" />
         </div>
