@@ -10,8 +10,9 @@ export interface PurchaseStep {
 export const PURCHASE_STEPS: readonly PurchaseStep[] = [
   {
     id: "step-1",
-    title: "Chọn khóa & điền email",
-    description: "Bấm “Mua khóa học”, nhập họ tên và email bạn hay dùng.",
+    title: "Chọn Ebook / khóa học & điền email",
+    description:
+      "Bấm “Mua ngay”, nhập họ tên và email bạn hay dùng.",
   },
   {
     id: "step-2",
@@ -27,7 +28,8 @@ export const PURCHASE_STEPS: readonly PurchaseStep[] = [
 ] as const;
 
 export const COMMUNITY_PERKS: readonly string[] = [
-  "Mẹo học, trò chơi và tài liệu miễn phí",
-  "Bạn hỏi – cộng đồng và giảng viên cùng trả lời",
-  "Xem video học viên luyện nói mỗi ngày",
+  "Cùng bắt đầu và giữ nhịp học mỗi tuần",
+  "Thực hành các bài tập trong sách cùng nhau",
+  "Chia sẻ cách mình áp dụng, hỏi khi bị vướng",
+  "Thấy người khác cũng đang kiên trì như mình",
 ] as const;

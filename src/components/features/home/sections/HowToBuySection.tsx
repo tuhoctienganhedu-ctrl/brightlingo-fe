@@ -7,9 +7,11 @@ export function HowToBuySection() {
     <section id="cach-mua" className="w-full scroll-mt-20 bg-cream py-12 sm:py-16 lg:py-20">
       <Container>
         <div className="text-center">
-          <h2 className="text-[28px] font-bold leading-tight text-ink lg:text-[38px]">Mua khóa học chỉ 3 bước</h2>
+          <h2 className="text-[28px] font-bold leading-tight text-ink lg:text-[38px]">
+            Mua Ebook &amp; Khóa học chỉ 3 bước
+          </h2>
           <p className="mt-2 text-[17px] text-muted-foreground lg:text-lg">
-            Không đăng ký, không mật khẩu. Khoảng 3 phút là có bài học trong email.
+            Không đăng ký, không mật khẩu. Khoảng 3 phút là có tài liệu trong email.
           </p>
         </div>
 

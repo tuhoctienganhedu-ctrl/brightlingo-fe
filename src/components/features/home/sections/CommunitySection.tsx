@@ -4,6 +4,7 @@ import { Container } from "@/components/common/Container";
 import { IMAGES } from "@/lib/constants/images";
 import { SUPPORT_INFO } from "@/lib/constants/site-config";
 import { COMMUNITY_PERKS } from "../data/how-to-buy.data";
+import { COMMUNITY_LANDING_CONTENT } from "../data/landing-content.data";
 import type {
   BannerItemConfig,
   PublicSiteSettings,
@@ -18,16 +19,16 @@ const COMMUNITY_IMAGES = [
 export interface CommunitySectionProps {
   settings?: PublicSiteSettings;
   banner?: BannerItemConfig | null;
+  perks?: readonly string[];
 }
 
 export function CommunitySection({
   settings,
   banner,
+  perks,
 }: CommunitySectionProps = {}) {
   const [mainImage, ...sideImages] = COMMUNITY_IMAGES;
 
-  const groupName =
-    settings?.community_group_name || SUPPORT_INFO.communityGroupName;
   const groupUrl =
     settings?.community_group_url ||
     banner?.ctaLink ||
@@ -37,6 +38,9 @@ export function CommunitySection({
   const ctaText = banner?.ctaText || "Tham gia nhóm Facebook";
   const customMainImage = banner?.desktopImage || "";
   const customMainAlt = banner?.altText || mainImage.alt;
+  const resolvedPerks = (perks ?? COMMUNITY_PERKS).filter((item) =>
+    item.trim(),
+  );
 
   return (
     <section
@@ -46,26 +50,27 @@ export function CommunitySection({
       <Container className="grid grid-cols-1 items-center gap-10 lg:grid-cols-2">
         <div>
           <span className="inline-flex rounded-full bg-white px-3 py-1 text-sm font-semibold text-price">
-            Cộng đồng miễn phí trên Facebook
+            {banner?.badgeText || COMMUNITY_LANDING_CONTENT.eyebrow}
           </span>
           <h2 className="mt-4 text-[28px] font-bold leading-tight text-ink lg:text-[38px]">
-            {banner?.title || `Tham gia nhóm “${groupName}”`}
+            {banner?.title || COMMUNITY_LANDING_CONTENT.title}
           </h2>
           <p className="mt-4 text-[17px] leading-relaxed text-muted-foreground lg:text-lg">
-            Nơi mọi người cùng chia sẻ cách học tiếng Anh tự nhiên mỗi ngày –
-            không áp lực, không học vẹt.
+            {banner?.subtitle || COMMUNITY_LANDING_CONTENT.description}
           </p>
-          <ul className="mt-5 space-y-2.5">
-            {COMMUNITY_PERKS.map((perk) => (
-              <li
-                key={perk}
-                className="flex items-start gap-2 text-base text-ink"
-              >
-                <Check className="mt-1 size-4 shrink-0 text-primary" />
-                {perk}
-              </li>
-            ))}
-          </ul>
+          {resolvedPerks.length > 0 && (
+            <ul className="mt-5 space-y-2.5">
+              {resolvedPerks.map((perk) => (
+                <li
+                  key={perk}
+                  className="flex items-start gap-2.5 text-base font-medium text-ink"
+                >
+                  <Check className="mt-1 size-4 shrink-0 text-primary" />
+                  <span>{perk}</span>
+                </li>
+              ))}
+            </ul>
+          )}
           <a
             href={groupUrl}
             target={banner?.openInNewTab === false ? "_self" : "_blank"}
@@ -90,6 +95,7 @@ export function CommunitySection({
               <img
                 src={customMainImage}
                 alt={customMainAlt}
+                loading="lazy"
                 className="h-full w-full object-cover"
               />
             ) : (
@@ -97,6 +103,7 @@ export function CommunitySection({
                 src={mainImage.src}
                 alt={mainImage.alt}
                 fill
+                loading="lazy"
                 sizes="(min-width: 1024px) 25vw, 50vw"
                 className="object-cover"
               />
@@ -111,6 +118,7 @@ export function CommunitySection({
                 src={image.src}
                 alt={image.alt}
                 fill
+                loading="lazy"
                 sizes="(min-width: 1024px) 25vw, 50vw"
                 className="object-cover"
               />

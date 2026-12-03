@@ -1,4 +1,10 @@
 export { HeroSection } from "./HeroSection";
+export type { HeroSectionProps } from "./HeroSection";
+export { PainAndCausesSection } from "./PainAndCausesSection";
+export { ConnectedSpeechDemoSection } from "./ConnectedSpeechDemoSection";
+export { AuthorAndFeedbackSection } from "./AuthorAndFeedbackSection";
+export { RoadmapAndAudienceSection } from "./RoadmapAndAudienceSection";
+export { BookContentAndGiftsSection } from "./BookContentAndGiftsSection";
 export { BenefitsSection } from "./BenefitsSection";
 export { CoursesSection } from "./CoursesSection";
 export type { CoursesSectionProps } from "./CoursesSection";
@@ -10,3 +16,4 @@ export { FaqSection } from "./FaqSection";
 export type { FaqSectionProps } from "./FaqSection";
 export { HowToBuySection } from "./HowToBuySection";
 export { CommunitySection } from "./CommunitySection";
+export type { CommunitySectionProps } from "./CommunitySection";

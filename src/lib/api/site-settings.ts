@@ -1,4 +1,10 @@
 import { SITE_SETTINGS, SUPPORT_INFO } from "@/lib/constants/site-config";
+import {
+  DEFAULT_LANDING_CONTENT,
+  mergeLandingContent,
+  type LandingContentConfig,
+  type PartialLandingContentConfig,
+} from "@/components/features/home/data/landing-content.data";
 import { getApiBaseUrl } from "./config";
 
 export interface HomepageSectionConfig {
@@ -65,6 +71,7 @@ export interface PublicSiteSettings {
   homepage_sections: HomepageSectionConfig[];
   banners: BannerItemConfig[];
   active_banners: Record<string, BannerItemConfig | null>;
+  landing_content: LandingContentConfig;
   meta_title: string;
   meta_description: string;
   og_image: string;
@@ -98,33 +105,68 @@ export const DEFAULT_HOMEPAGE_SECTIONS: HomepageSectionConfig[] = [
     id: "hero",
     order: 2,
     name: "Banner chính (Hero)",
-    description: "Ảnh + tiêu đề + nút",
+    description: "Ảnh bìa Ebook + tiêu đề + nút CTA + quà tặng",
+    enabled: true,
+  },
+  {
+    id: "pain_causes",
+    order: 3,
+    name: "Nỗi đau & 3 nguyên nhân",
+    description: "6 nỗi đau người học, 3 nguyên nhân gốc rễ & trích dẫn",
+    enabled: true,
+  },
+  {
+    id: "connected_speech",
+    order: 4,
+    name: "Demo tiếng Anh thật",
+    description: "Tương tác so sánh sách giáo khoa và người bản xứ nói",
+    enabled: true,
+  },
+  {
+    id: "author_feedback",
+    order: 5,
+    name: "Tác giả & Phản hồi người đọc",
+    description: "Câu chuyện Trịnh Nhung & ảnh chụp tin nhắn học viên",
+    enabled: true,
+  },
+  {
+    id: "roadmap_audience",
+    order: 6,
+    name: "Lộ trình, Một ngày & Đối tượng",
+    description: "Lộ trình 3 giai đoạn, đường cong học tập, Sáng/Chiều/Tối",
+    enabled: true,
+  },
+  {
+    id: "book_content_gifts",
+    order: 7,
+    name: "12 chương, Đọc thử & Quà tặng",
+    description: "Mục lục 12 chương, đọc thử Chương 1, 2 quà tặng & trọn bộ",
     enabled: true,
   },
   {
     id: "courses",
-    order: 3,
-    name: "Khóa nổi bật & danh sách",
+    order: 8,
+    name: "Ebook & Khóa học nổi bật",
     description: "Lấy từ menu Khóa học",
     enabled: true,
   },
   {
     id: "how_to_buy",
-    order: 4,
-    name: "Mua hàng 3 bước",
-    description: "Nội dung cố định",
+    order: 9,
+    name: "Mua Ebook & Khóa học 3 bước",
+    description: "Hướng dẫn thanh toán VietQR tự động",
     enabled: true,
   },
   {
     id: "community",
-    order: 5,
-    name: "Cộng đồng Facebook",
-    description: "Ảnh, link nhóm, số thành viên",
+    order: 10,
+    name: "Cộng đồng cùng học",
+    description: "Ảnh, link nhóm Facebook, số thành viên",
     enabled: true,
   },
   {
     id: "blog",
-    order: 6,
+    order: 11,
     name: "Góc chia sẻ (Bài viết)",
     description: "Mở ở giai đoạn 2",
     enabled: false,
@@ -132,19 +174,44 @@ export const DEFAULT_HOMEPAGE_SECTIONS: HomepageSectionConfig[] = [
   },
   {
     id: "faq",
-    order: 7,
+    order: 12,
     name: "Hỏi đáp & Chính sách",
     description: "Lấy từ menu Chính sách & Hỏi đáp",
     enabled: true,
   },
   {
     id: "consultation",
-    order: 8,
-    name: "Form tư vấn",
+    order: 13,
+    name: "CTA cuối & Form tư vấn",
     description: "Gửi về menu Yêu cầu tư vấn",
     enabled: true,
   },
 ];
+
+function mergeHomepageSections(
+  savedSections: HomepageSectionConfig[] | undefined,
+): HomepageSectionConfig[] {
+  if (!Array.isArray(savedSections) || savedSections.length === 0) {
+    return DEFAULT_HOMEPAGE_SECTIONS;
+  }
+
+  const savedById = new Map(savedSections.map((section) => [section.id, section]));
+  const merged = DEFAULT_HOMEPAGE_SECTIONS.map((defaultSection) => {
+    const existing = savedById.get(defaultSection.id);
+    return existing ? { ...defaultSection, ...existing } : { ...defaultSection };
+  });
+
+  const hasAllDefaultIds = DEFAULT_HOMEPAGE_SECTIONS.every((section) =>
+    savedById.has(section.id),
+  );
+  if (hasAllDefaultIds) {
+    return [...merged]
+      .sort((a, b) => a.order - b.order)
+      .map((section, index) => ({ ...section, order: index + 1 }));
+  }
+
+  return merged.map((section, index) => ({ ...section, order: index + 1 }));
+}
 
 export const DEFAULT_PUBLIC_SETTINGS: PublicSiteSettings = {
   site_name: SITE_SETTINGS.site_name,
@@ -170,6 +237,7 @@ export const DEFAULT_PUBLIC_SETTINGS: PublicSiteSettings = {
     home_community: null,
     course_detail_bottom: null,
   },
+  landing_content: DEFAULT_LANDING_CONTENT,
   meta_title: SITE_SETTINGS.meta_title,
   meta_description: SITE_SETTINGS.meta_description,
   og_image: "",
@@ -209,20 +277,19 @@ export const siteSettingsApi = {
         );
         if (res.ok) {
           const json = await res.json();
-          const data = json?.data || json || {};
+          const data = (json?.data || json || {}) as Partial<PublicSiteSettings> & {
+            landing_content?: PartialLandingContentConfig;
+          };
           return {
             ...DEFAULT_PUBLIC_SETTINGS,
             ...data,
             faqs_list: Array.isArray(data.faqs_list) ? data.faqs_list : [],
-            homepage_sections:
-              Array.isArray(data.homepage_sections) &&
-              data.homepage_sections.length > 0
-                ? data.homepage_sections
-                : DEFAULT_HOMEPAGE_SECTIONS,
+            homepage_sections: mergeHomepageSections(data.homepage_sections),
             active_banners: {
               ...DEFAULT_PUBLIC_SETTINGS.active_banners,
               ...(data.active_banners || {}),
             },
+            landing_content: mergeLandingContent(data.landing_content),
           };
         }
       } catch {

@@ -11,6 +11,11 @@ import courseImg1 from "@/assets/images/khoa-hoc-images-1.jpg";
 import courseImg2 from "@/assets/images/khoa-hoc-images-2.jpg";
 import courseImg3 from "@/assets/images/khoa-hoc-images-3.png";
 import courseImg4 from "@/assets/images/khoa-hoc-images-4.jpg";
+import ebookCover from "@/assets/images/ebook-landing/ebook-cover.jpg";
+import feedbackHoBaoNgoc from "@/assets/images/ebook-landing/feedback-ho-bao-ngoc.jpg";
+import feedbackDailyDescription from "@/assets/images/ebook-landing/feedback-daily-description.jpg";
+import feedbackBasicCommunication from "@/assets/images/ebook-landing/feedback-basic-communication.jpg";
+import feedbackElisaHiep from "@/assets/images/ebook-landing/feedback-elisa-hiep.jpg";
 
 export const IMAGES = {
   // --- BRANDING ---
@@ -21,6 +26,15 @@ export const IMAGES = {
 
   // --- HERO & BANNERS ---
   HERO_BANNER: heroStudent,
+
+  // --- EBOOK LANDING ---
+  EBOOK_LANDING: {
+    COVER: ebookCover,
+    FEEDBACK_HO_BAO_NGOC: feedbackHoBaoNgoc,
+    FEEDBACK_DAILY_DESCRIPTION: feedbackDailyDescription,
+    FEEDBACK_BASIC_COMMUNICATION: feedbackBasicCommunication,
+    FEEDBACK_ELISA_HIEP: feedbackElisaHiep,
+  },
 
   // --- COURSES ---
   COURSES: {

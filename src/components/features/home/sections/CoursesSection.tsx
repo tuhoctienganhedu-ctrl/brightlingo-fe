@@ -90,10 +90,12 @@ export function CoursesSection({
         <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-2xl">
             <h2 className="text-[28px] font-bold leading-tight text-ink lg:text-[38px]">
-              {isAllPage ? "Tất cả khóa học thực chiến" : "Chọn khóa học phù hợp với bạn"}
+              {isAllPage
+                ? "Tất cả Ebook & Khóa học thực chiến"
+                : "Chọn Ebook & Khóa học phù hợp với bạn"}
             </h2>
             <p className="mt-2 text-[17px] text-muted-foreground lg:text-lg">
-              Khóa học dạng video, tài liệu hoàn chỉnh, học theo tốc độ của bạn.
+              Ebook, tài liệu PDF và khóa học video hoàn chỉnh, học theo tốc độ của bạn.
             </p>
           </div>
 

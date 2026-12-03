@@ -8,12 +8,17 @@ import {
   ConsultationForm,
   type ConsultationFormProps,
 } from "@/components/features/auth";
+import {
+  FINAL_CTA_CONTENT,
+  type LandingContentConfig,
+} from "../data/landing-content.data";
 
 export interface ConsultationSectionProps {
   id?: string;
   className?: string;
   title?: string;
   description?: string;
+  ctaContent?: LandingContentConfig["communityAndFinalCta"];
   formProps?: ConsultationFormProps;
   settings?: PublicSiteSettings;
 }
@@ -21,14 +26,26 @@ export interface ConsultationSectionProps {
 export function ConsultationSection({
   id = "tu-van",
   className,
-  title = "Chưa biết chọn khóa nào?",
-  description = "Để lại số điện thoại, chuyên viên sẽ gọi lại tư vấn miễn phí trong 30 phút – khóa nào hợp với mục tiêu của bạn.",
+  title,
+  description,
+  ctaContent,
   formProps,
   settings,
 }: ConsultationSectionProps) {
   const hotline = settings?.hotline || SUPPORT_INFO.hotline;
   const email = settings?.support_email || SUPPORT_INFO.email;
   const workingHours = settings?.working_hours || SUPPORT_INFO.workingHours;
+
+  const resolvedTitle =
+    title || ctaContent?.finalCtaTitle || FINAL_CTA_CONTENT.title;
+  const resolvedDescription =
+    description ||
+    ctaContent?.finalCtaDescription ||
+    FINAL_CTA_CONTENT.description;
+  const resolvedQuote =
+    ctaContent?.finalCtaQuoteText ?? FINAL_CTA_CONTENT.quoteText;
+  const resolvedAuthor =
+    ctaContent?.finalCtaAuthorName ?? FINAL_CTA_CONTENT.authorName;
 
   return (
     <section
@@ -42,11 +59,23 @@ export function ConsultationSection({
         <div className="grid grid-cols-1 items-center gap-8 rounded-3xl bg-primary p-6 text-white sm:p-10 lg:grid-cols-[1fr_1.1fr] lg:gap-14 lg:p-14">
           <div>
             <h2 className="text-[28px] font-bold leading-tight lg:text-[38px]">
-              {title}
+              {resolvedTitle}
             </h2>
             <p className="mt-4 max-w-lg text-[17px] leading-relaxed text-white/85 lg:text-lg">
-              {description}
+              {resolvedDescription}
             </p>
+            {resolvedQuote.trim() && (
+              <blockquote className="mt-5 border-l-2 border-white/40 pl-4">
+                <p className="font-heading text-lg italic text-white/95">
+                  {resolvedQuote}
+                </p>
+                {resolvedAuthor.trim() && (
+                  <footer className="mt-1 text-sm font-medium text-white/75">
+                    — {resolvedAuthor}
+                  </footer>
+                )}
+              </blockquote>
+            )}
             <ul className="mt-6 space-y-3 text-base">
               <li className="flex items-center gap-3">
                 <Phone className="size-5 shrink-0" />

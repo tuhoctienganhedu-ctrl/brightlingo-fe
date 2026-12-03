@@ -16,7 +16,7 @@ interface NavItem {
 }
 
 const NAV_ITEMS: readonly NavItem[] = [
-  { label: "Khóa học", href: "/khoa-hoc" },
+  { label: "Ebook & Khóa học", href: "/khoa-hoc" },
   { label: "Cách mua", href: "/#cach-mua" },
   { label: "Hỏi đáp & Chính sách", href: "/#chinh-sach" },
   { label: "Cộng đồng", href: "/#cong-dong" },
