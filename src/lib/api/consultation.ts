@@ -94,13 +94,19 @@ export const consultationApi = {
 
     const backendUrl = getApiBaseUrl();
 
+    const trimmedCourseInterest = data.courseInterest?.trim() || undefined;
+
     const payload = {
       fullName: data.fullName.trim(),
       phone: data.phone.trim(),
       email: data.email.trim(),
-      courseName: data.courseInterest,
-      courseInterest: data.courseInterest,
-      courseTitle: data.courseInterest,
+      ...(trimmedCourseInterest
+        ? {
+            courseName: trimmedCourseInterest,
+            courseInterest: trimmedCourseInterest,
+            courseTitle: trimmedCourseInterest,
+          }
+        : {}),
       message: data.note && data.note.trim() ? data.note.trim() : null,
       note: data.note && data.note.trim() ? data.note.trim() : null,
       source: pageSource,

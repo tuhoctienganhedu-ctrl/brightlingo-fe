@@ -16,7 +16,8 @@ export const consultationSchema = z.object({
     .email("Email không hợp lệ (ví dụ: email@example.com)"),
   courseInterest: z
     .string()
-    .min(1, "Vui lòng chọn khóa học bạn quan tâm"),
+    .max(200, "Tên khóa học không được quá 200 ký tự")
+    .optional(),
   note: z
     .string()
     .max(500, "Ghi chú không được quá 500 ký tự")

@@ -16,6 +16,7 @@ import {
   consultationApi,
   type ConsultationResponse,
 } from "@/lib/api/consultation";
+import { courseApi } from "@/lib/api/course";
 
 export interface ConsultationFormProps {
   onSuccess?: (res: ConsultationResponse) => void;
@@ -23,13 +24,8 @@ export interface ConsultationFormProps {
   source?: string; // Nguồn trang điền: "Trang chủ", "Trang đăng ký", etc.
 }
 
-const DEFAULT_COURSE_OPTIONS = [
-  "English for Real Life",
-  "IELTS Writing Master & Kit",
-  "Business English for Global Work",
-  "Ngữ pháp & 1000 Mẫu câu số",
-  "Tư vấn lộ trình học phù hợp (Chưa rõ mục tiêu)",
-] as const;
+const GENERAL_CONSULTATION_OPTION =
+  "Tư vấn lộ trình học phù hợp (Chưa rõ mục tiêu)";
 
 export const ConsultationForm: React.FC<ConsultationFormProps> = ({
   onSuccess,
@@ -37,6 +33,27 @@ export const ConsultationForm: React.FC<ConsultationFormProps> = ({
   source,
 }) => {
   const [isSubmitting, setIsSubmitting] = React.useState(false);
+  const [courseTitles, setCourseTitles] = React.useState<string[]>([]);
+
+  React.useEffect(() => {
+    let isMounted = true;
+    courseApi
+      .getAll(undefined, { cached: false })
+      .then((courses) => {
+        if (!isMounted || !Array.isArray(courses)) return;
+        const publishedTitles = courses
+          .map((course) => course.title?.trim())
+          .filter((title): title is string => Boolean(title));
+        setCourseTitles(publishedTitles);
+      })
+      .catch(() => {
+        // Không fallback về danh sách khóa học giả khi API chưa có dữ liệu
+      });
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
 
   const {
     register,
@@ -49,7 +66,7 @@ export const ConsultationForm: React.FC<ConsultationFormProps> = ({
       fullName: "",
       phone: "",
       email: "",
-      courseInterest: "English for Real Life",
+      courseInterest: "",
       note: "",
     },
   });
@@ -162,32 +179,41 @@ export const ConsultationForm: React.FC<ConsultationFormProps> = ({
         )}
       </div>
 
-      {/* Row 3: Khóa học quan tâm */}
+      {/* Row 3: Khóa học quan tâm (chỉ lấy dữ liệu thật từ API, bỏ danh sách hardcode) */}
       <div className="space-y-1.5">
-        <Label
-          htmlFor="consultation-course"
-          className="text-[15px] font-medium text-ink"
-        >
-          Khóa học quan tâm
-        </Label>
+        <div className="flex items-center justify-between">
+          <Label
+            htmlFor="consultation-course"
+            className="text-[15px] font-medium text-ink"
+          >
+            Khóa học quan tâm
+          </Label>
+          <span className="text-xs font-normal text-muted-foreground">
+            Không bắt buộc
+          </span>
+        </div>
         <div className="relative">
-          <select suppressHydrationWarning
+          <select
+            suppressHydrationWarning
             id="consultation-course"
             disabled={isSubmitting}
             className={cn(
-              "flex h-12 w-full appearance-none rounded-lg border border-input bg-white px-3.5 pr-10 text-base text-ink transition-colors focus:border-primary focus:outline-none focus:ring-3 focus:ring-primary/15 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer",
-              errors.courseInterest &&
-                "border-rose-400 focus:ring-rose-200"
+              "flex h-12 w-full cursor-pointer appearance-none rounded-lg border border-input bg-white px-3.5 pr-10 text-base text-ink transition-colors focus:border-primary focus:outline-none focus:ring-3 focus:ring-primary/15 disabled:cursor-not-allowed disabled:opacity-50",
+              errors.courseInterest && "border-rose-400 focus:ring-rose-200"
             )}
             {...register("courseInterest")}
           >
-            {DEFAULT_COURSE_OPTIONS.map((opt) => (
-              <option key={opt} value={opt}>
-                {opt}
+            <option value="">-- Chọn Ebook / Khóa học quan tâm --</option>
+            {courseTitles.map((title) => (
+              <option key={title} value={title}>
+                {title}
               </option>
             ))}
+            <option value={GENERAL_CONSULTATION_OPTION}>
+              {GENERAL_CONSULTATION_OPTION}
+            </option>
           </select>
-          <ChevronDown className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 size-4 text-slate-500" />
+          <ChevronDown className="pointer-events-none absolute right-3.5 top-1/2 size-4 -translate-y-1/2 text-slate-500" />
         </div>
         {errors.courseInterest && (
           <p className="text-[11.5px] font-medium text-rose-500">
