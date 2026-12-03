@@ -196,12 +196,12 @@ export const ConsultationForm: React.FC<ConsultationFormProps> = ({
             id="consultation-course"
             disabled={isSubmitting || categoryOptions.length === 0}
             className={cn(
-              "flex h-12 w-full cursor-pointer appearance-none rounded-lg border border-input bg-white px-3.5 pr-10 text-base text-ink transition-colors focus:border-primary focus:outline-none focus:ring-3 focus:ring-primary/15 disabled:cursor-not-allowed disabled:opacity-50",
+              "flex h-12 w-full cursor-pointer appearance-none rounded-lg border border-input bg-white px-3.5 pr-10 text-base text-ink transition-colors focus:border-primary focus:outline-none focus:ring-3 focus:ring-primary/15 disabled:cursor-not-allowed disabled:opacity-60",
               errors.courseInterest && "border-rose-400 focus:ring-rose-200"
             )}
             {...register("courseInterest")}
           >
-            <option value="" hidden />
+            <option value="">Chọn Ebook / Khóa học quan tâm</option>
             {categoryOptions.map((category) => (
               <option key={category.id} value={category.name}>
                 {category.name}
