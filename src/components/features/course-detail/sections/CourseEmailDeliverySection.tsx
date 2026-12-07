@@ -1,13 +1,25 @@
 import * as React from "react";
 import { Mail, Video, BookOpen, Sparkles, MessageCircleCheck } from "lucide-react";
 
-export function CourseEmailDeliverySection() {
+interface CourseEmailDeliverySectionProps {
+  isEbook?: boolean;
+}
+
+export function CourseEmailDeliverySection({
+  isEbook = false,
+}: CourseEmailDeliverySectionProps) {
   const items = [
-    {
-      icon: Video,
-      title: "Link truy cập video bài giảng trọn đời",
-      desc: "Xem ngay lập tức trên máy tính, điện thoại, máy tính bảng mà không bị giới hạn thời gian hay số lần truy cập.",
-    },
+    isEbook
+      ? {
+          icon: BookOpen,
+          title: "Link tải trọn bộ Ebook PDF & Quà tặng trọn đời",
+          desc: "Tải về ngay trên điện thoại, máy tính bảng, laptop để đọc và thực hành mọi lúc không giới hạn thời gian.",
+        }
+      : {
+          icon: Video,
+          title: "Link truy cập video bài giảng trọn đời",
+          desc: "Xem ngay lập tức trên máy tính, điện thoại, máy tính bảng mà không bị giới hạn thời gian hay số lần truy cập.",
+        },
     {
       icon: BookOpen,
       title: "Trọn bộ Ebook & Tài liệu PDF chất lượng cao",

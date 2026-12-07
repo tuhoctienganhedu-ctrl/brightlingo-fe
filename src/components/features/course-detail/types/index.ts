@@ -1,4 +1,5 @@
 import type { StaticImageData } from "next/image";
+import type { ProductType } from "@/components/features/home/data/courses.data";
 
 export interface CourseBenefit {
   id: string;
@@ -37,6 +38,7 @@ export interface CourseBankInfo {
 export interface CourseDetail {
   id: string;
   slug: string;
+  productType?: ProductType;
   title: string;
   description?: string;
   categoryName: string;
@@ -77,6 +79,9 @@ export interface CouponApplyResult {
 export interface OrderCreationResult {
   orderId: string;
   orderCode: string;
+  productType?: ProductType;
+  productTitle?: string;
+  courseSlug?: string;
   amount: number;
   bankName: string;
   accountName: string;

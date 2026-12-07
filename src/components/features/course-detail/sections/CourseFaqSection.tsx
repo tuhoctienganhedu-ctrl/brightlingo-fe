@@ -10,11 +10,13 @@ import {
 
 interface CourseFaqSectionProps {
   faqs?: readonly CourseFaqItem[];
+  isEbook?: boolean;
   className?: string;
 }
 
 export function CourseFaqSection({
   faqs = COURSE_DETAIL_FAQS,
+  isEbook = false,
   className,
 }: CourseFaqSectionProps) {
   // Trạng thái mở/đóng từng câu hỏi, mặc định đóng toàn bộ giống ảnh mẫu
@@ -32,7 +34,9 @@ export function CourseFaqSection({
       )}
     >
       {/* Tiêu đề section */}
-      <h2 className="mb-5 text-[28px] font-bold leading-tight text-ink">Câu hỏi về khóa này</h2>
+      <h2 className="mb-5 text-[28px] font-bold leading-tight text-ink">
+        {isEbook ? "Câu hỏi về Ebook này" : "Câu hỏi về khóa này"}
+      </h2>
 
       {/* Danh sách accordion câu hỏi */}
       <div className="flex flex-col gap-3">

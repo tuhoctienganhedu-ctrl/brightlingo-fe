@@ -71,7 +71,7 @@ const nextConfig: NextConfig = {
       },
       {
         source: "/courses",
-        destination: "/khoa-hoc",
+        destination: "/ebook-khoa-hoc",
       },
     ];
   },

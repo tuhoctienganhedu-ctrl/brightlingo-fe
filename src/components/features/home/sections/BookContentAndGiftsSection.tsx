@@ -8,11 +8,32 @@ import {
 
 export interface BookContentAndGiftsSectionProps {
   content?: LandingContentConfig["bookContentAndGifts"];
+  /** Đường dẫn Direct Checkout đồng bộ từ sản phẩm chủ lực trong DB (/checkout/[slug]) */
+  checkoutHref?: string;
+  /** Giá bán đồng bộ từ DB (VD: 199.000đ) để khớp 100% giữa Banner và Checkout */
+  syncedPriceText?: string;
 }
 
 export function BookContentAndGiftsSection({
   content = DEFAULT_LANDING_CONTENT.bookContentAndGifts,
+  checkoutHref,
+  syncedPriceText,
 }: BookContentAndGiftsSectionProps = {}) {
+  const resolveCtaHref = (rawHref?: string) => {
+    const clean = (rawHref || "").trim();
+    const isLegacyAnchor =
+      !clean ||
+      clean === "/#khoa-hoc-noi-bat" ||
+      clean === "#khoa-hoc-noi-bat";
+    if (checkoutHref && (isLegacyAnchor || clean.startsWith("/checkout/"))) {
+      return checkoutHref;
+    }
+    return clean || checkoutHref || "/#khoa-hoc-noi-bat";
+  };
+
+  const previewCtaHref = resolveCtaHref(content.previewFooterCtaHref);
+  const bundleCtaHref = resolveCtaHref(content.bundleCtaHref);
+  const resolvedBundlePrice = syncedPriceText || content.bundleDisplayPrice;
   const visibleChapters = content.chapters.filter((chapter) =>
     chapter.title.trim(),
   );
@@ -189,7 +210,7 @@ export function BookContentAndGiftsSection({
               {content.previewFooterPrompt}
             </p>
             <Link
-              href={content.previewFooterCtaHref || "/#khoa-hoc-noi-bat"}
+              href={previewCtaHref}
               className="mt-4 inline-flex h-14 items-center justify-center gap-2 rounded-lg bg-primary px-8 text-base font-semibold text-white transition-colors hover:bg-primary/90 sm:text-lg"
             >
               {content.previewFooterCtaText}
@@ -266,13 +287,13 @@ export function BookContentAndGiftsSection({
               </ul>
 
               <p className="mt-8 text-4xl font-bold tracking-tight text-white sm:text-5xl">
-                {content.bundleDisplayPrice}
+                {resolvedBundlePrice}
               </p>
               <p className="mt-2 text-base text-white/80">
                 {content.bundleDailyBreakdownNote}
               </p>
               <Link
-                href={content.bundleCtaHref || "/#khoa-hoc-noi-bat"}
+                href={bundleCtaHref}
                 className="mt-6 inline-flex h-14 items-center justify-center gap-2 rounded-lg bg-accent px-8 text-base font-bold text-white transition-colors hover:bg-accent/90 sm:text-lg"
               >
                 {content.bundleCtaText}

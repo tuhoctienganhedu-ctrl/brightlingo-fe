@@ -73,7 +73,7 @@ function CheckoutCancelContent() {
         {/* Action Buttons */}
         <div className="flex flex-col sm:flex-row gap-3">
           <Link
-            href="/khoa-hoc"
+            href="/ebook-khoa-hoc"
             className="flex-1 inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-primary text-white font-semibold text-sm hover:bg-primary/90 transition shadow-sm"
           >
             <BookOpen className="size-4" />

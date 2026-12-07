@@ -21,9 +21,18 @@ const HERO_FEATURE_ICONS: readonly LucideIcon[] = [BookOpen, Clock, Gift];
 export interface HeroSectionProps {
   banner?: BannerItemConfig | null;
   content?: LandingContentConfig["hero"];
+  /** Đường dẫn Direct Checkout đồng bộ từ sản phẩm chủ lực trong DB (/checkout/[slug]) */
+  checkoutHref?: string;
+  /** Giá bán đồng bộ từ DB (VD: 199.000đ) để tránh lệch giữa Banner và Checkout */
+  syncedPriceText?: string;
 }
 
-export function HeroSection({ banner, content }: HeroSectionProps = {}) {
+export function HeroSection({
+  banner,
+  content,
+  checkoutHref,
+  syncedPriceText,
+}: HeroSectionProps = {}) {
   const heroExtra = content ?? DEFAULT_LANDING_CONTENT.hero;
   const hasCustomBannerTitle = Boolean(banner?.title?.trim());
   const rawTitle = banner?.title?.trim() || "";
@@ -45,10 +54,22 @@ export function HeroSection({ banner, content }: HeroSectionProps = {}) {
   const badgeText =
     banner?.badgeText?.trim() || HERO_LANDING_CONTENT.badgeText;
   const customSubtitle = banner?.subtitle?.trim() || "";
-  const ctaText =
+  const rawCtaText =
     banner?.ctaText?.trim() || HERO_LANDING_CONTENT.primaryCtaText;
-  const ctaLink =
-    banner?.ctaLink?.trim() || HERO_LANDING_CONTENT.primaryCtaHref;
+  const ctaText =
+    syncedPriceText && /\d{1,3}(?:[.,]\d{3})+\s*đ/i.test(rawCtaText)
+      ? rawCtaText.replace(/\d{1,3}(?:[.,]\d{3})+\s*đ/i, syncedPriceText)
+      : rawCtaText;
+  const rawBannerLink = banner?.ctaLink?.trim() || "";
+  const isLegacyCoursesAnchor =
+    !rawBannerLink ||
+    rawBannerLink === "/#khoa-hoc-noi-bat" ||
+    rawBannerLink === "#khoa-hoc-noi-bat";
+  const ctaLink = checkoutHref
+    ? isLegacyCoursesAnchor || rawBannerLink.startsWith("/checkout/")
+      ? checkoutHref
+      : rawBannerLink
+    : rawBannerLink || HERO_LANDING_CONTENT.primaryCtaHref;
   const altText =
     banner?.altText?.trim() || HERO_LANDING_CONTENT.coverAlt;
   const desktopImage = banner?.desktopImage?.trim() || "";

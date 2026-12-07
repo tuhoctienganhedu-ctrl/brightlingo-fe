@@ -5,6 +5,10 @@ import { notFound, permanentRedirect } from "next/navigation";
 import { courseApi } from "@/lib/api/course";
 import { siteSettingsApi } from "@/lib/api/site-settings";
 import { CourseDetailView } from "@/components/features/course-detail";
+import {
+  isEbookProduct,
+  stripBrandTitleSuffix,
+} from "@/components/features/home/data/courses.data";
 
 interface PageProps {
   params: Promise<{ slug: string }>;
@@ -54,8 +58,9 @@ export async function generateMetadata({
     notFound();
   }
   const baseUrl = (settings.primary_domain || "https://engnest.vn").replace(/\/+$/, "");
+  const siteName = settings.site_name || "EngNest";
 
-  const seoTitle = course.seoTitle || course.title;
+  const seoTitle = stripBrandTitleSuffix(course.seoTitle || course.title, siteName);
   const seoDesc =
     course.seoDescription ||
     course.description ||
@@ -103,6 +108,11 @@ async function CourseDetailContent({ params }: PageProps) {
 
   if (!course) {
     notFound();
+  }
+
+  // Nếu sản phẩm là EBOOK -> tự động chuyển hướng chuẩn sang /ebook/[slug]
+  if (isEbookProduct(course)) {
+    permanentRedirect(`/ebook/${course.slug}`);
   }
 
   const redirectToSlug = course.redirectToSlug;
@@ -167,8 +177,8 @@ async function CourseDetailContent({ params }: PageProps) {
           {
             "@type": "ListItem",
             position: 2,
-            name: "Khóa học",
-            item: `${baseUrl}/khoa-hoc`,
+            name: "Ebook & Khóa học",
+            item: `${baseUrl}/ebook-khoa-hoc`,
           },
           {
             "@type": "ListItem",

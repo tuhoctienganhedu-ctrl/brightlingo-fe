@@ -2,7 +2,10 @@
 
 import * as React from "react";
 import { ArrowRight, Check, Phone, QrCode } from "lucide-react";
-import { formatCurrencyVND } from "@/components/features/home/data/courses.data";
+import {
+  formatCurrencyVND,
+  isEbookProduct,
+} from "@/components/features/home/data/courses.data";
 import { SUPPORT_INFO } from "@/lib/constants/site-config";
 import type { CourseDetail } from "../types";
 
@@ -23,6 +26,8 @@ interface CoursePurchaseSectionProps {
  */
 export function CoursePurchaseSection({ course, onBuy }: CoursePurchaseSectionProps) {
   const savings = course.originalPrice - course.price;
+  const isEbook = isEbookProduct(course);
+  const buyButtonLabel = isEbook ? "Mua Ebook ngay" : "Mua khóa học";
 
   return (
     <>
@@ -55,7 +60,7 @@ export function CoursePurchaseSection({ course, onBuy }: CoursePurchaseSectionPr
             onClick={onBuy}
             className="mt-6 flex h-14 w-full items-center justify-center gap-2 rounded-lg bg-primary text-lg font-semibold text-white transition-colors hover:bg-primary/90 cursor-pointer"
           >
-            Mua khóa học
+            {buyButtonLabel}
             <ArrowRight className="size-5" />
           </button>
           <p className="mt-3 flex items-center gap-2 text-sm text-muted-foreground">
@@ -93,7 +98,7 @@ export function CoursePurchaseSection({ course, onBuy }: CoursePurchaseSectionPr
             onClick={onBuy}
             className="flex h-14 flex-1 items-center justify-center rounded-lg bg-primary px-5 text-lg font-semibold text-white cursor-pointer"
           >
-            Mua khóa học
+            {buyButtonLabel}
           </button>
         </div>
       </div>

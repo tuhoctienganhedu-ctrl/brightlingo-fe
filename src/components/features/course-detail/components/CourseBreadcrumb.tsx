@@ -17,7 +17,7 @@ interface CourseBreadcrumbProps {
  * Breadcrumb cho trang chi tiết khóa học, sử dụng Compound Component của Breadcrumb đúng theo chuẩn dự án.
  */
 export function CourseBreadcrumb({
-  categoryName = "Khóa học",
+  categoryName = "Ebook & Khóa học",
   courseTitle = "English for Real Life",
 }: CourseBreadcrumbProps) {
   return (
@@ -28,7 +28,7 @@ export function CourseBreadcrumb({
         </BreadcrumbItem>
         <BreadcrumbSeparator />
         <BreadcrumbItem>
-          <BreadcrumbLink href="/khoa-hoc">{categoryName}</BreadcrumbLink>
+          <BreadcrumbLink href="/ebook-khoa-hoc">{categoryName}</BreadcrumbLink>
         </BreadcrumbItem>
         <BreadcrumbSeparator />
         <BreadcrumbItem>

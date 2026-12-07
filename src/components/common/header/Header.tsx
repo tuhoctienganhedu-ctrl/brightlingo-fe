@@ -16,7 +16,7 @@ interface NavItem {
 }
 
 const NAV_ITEMS: readonly NavItem[] = [
-  { label: "Ebook & Khóa học", href: "/khoa-hoc" },
+  { label: "Ebook & Khóa học", href: "/ebook-khoa-hoc" },
   { label: "Cách mua", href: "/#cach-mua" },
   { label: "Hỏi đáp & Chính sách", href: "/#chinh-sach" },
   { label: "Cộng đồng", href: "/#cong-dong" },
@@ -59,7 +59,10 @@ export default function Header({ settings }: HeaderProps = {}) {
         <nav className="hidden items-center gap-7 text-[15px] font-medium text-ink lg:flex">
           {NAV_ITEMS.map((item) => {
             const isActive =
-              item.href === "/khoa-hoc" && pathname?.startsWith("/khoa-hoc");
+              item.href === "/ebook-khoa-hoc" &&
+              (pathname === "/ebook-khoa-hoc" ||
+                pathname?.startsWith("/ebook/") ||
+                pathname?.startsWith("/khoa-hoc"));
             return (
               <Link
                 key={item.href}

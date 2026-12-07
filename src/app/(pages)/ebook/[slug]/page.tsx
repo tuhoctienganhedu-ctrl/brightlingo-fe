@@ -1,0 +1,220 @@
+import * as React from "react";
+import type { Metadata } from "next";
+import { cacheLife } from "next/cache";
+import { notFound, permanentRedirect } from "next/navigation";
+import { courseApi } from "@/lib/api/course";
+import { siteSettingsApi } from "@/lib/api/site-settings";
+import { CourseDetailView } from "@/components/features/course-detail";
+import {
+  isEbookProduct,
+  stripBrandTitleSuffix,
+} from "@/components/features/home/data/courses.data";
+
+interface PageProps {
+  params: Promise<{ slug: string }>;
+}
+
+async function getCachedEbook(slug: string) {
+  "use cache";
+  cacheLife("minutes");
+  return courseApi.getBySlug(slug, { cached: true });
+}
+
+export async function generateMetadata({
+  params,
+}: PageProps): Promise<Metadata> {
+  const { slug } = await params;
+  const [product, settings] = await Promise.all([
+    getCachedEbook(slug),
+    siteSettingsApi.getPublicSettings({ cached: true }),
+  ]);
+
+  if (!product) {
+    notFound();
+  }
+
+  const baseUrl = (settings.primary_domain || "https://engnest.vn").replace(
+    /\/+$/,
+    "",
+  );
+  const siteName = settings.site_name || "EngNest";
+  const rawTitle = product.seoTitle || product.title;
+  const seoTitle = stripBrandTitleSuffix(rawTitle, siteName);
+  const seoDesc =
+    product.seoDescription ||
+    product.description ||
+    `${product.tagBadge}. ${product.benefits?.[0]?.description || ""}`;
+  const rawImg = product.ogImage || product.image;
+  const ogImg = typeof rawImg === "string" ? rawImg : rawImg?.src;
+  const canonicalPath = isEbookProduct(product)
+    ? `/ebook/${product.slug}`
+    : `/khoa-hoc/${product.slug}`;
+
+  return {
+    title: seoTitle,
+    description: seoDesc,
+    alternates: {
+      canonical: `${baseUrl}${canonicalPath}`,
+    },
+    openGraph: {
+      title: seoTitle,
+      description: seoDesc,
+      images: ogImg ? [{ url: ogImg }] : undefined,
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: seoTitle,
+      description: seoDesc,
+      images: ogImg ? [ogImg] : undefined,
+    },
+  };
+}
+
+async function EbookDetailContent({ params }: PageProps) {
+  const { slug } = await params;
+  const [product, settings] = await Promise.all([
+    courseApi.getBySlug(slug),
+    siteSettingsApi.getPublicSettings(),
+  ]);
+
+  // Kiểm tra 301 Redirects cấu hình trong CMS
+  const matchedRedirect = (settings.redirects_301 || []).find(
+    (r) =>
+      r.from === `/ebook/${slug}` ||
+      r.from === `/khoa-hoc/${slug}` ||
+      r.from === `ebook/${slug}` ||
+      r.from === `/${slug}`,
+  );
+  if (matchedRedirect?.to && matchedRedirect.to !== `/ebook/${slug}`) {
+    permanentRedirect(matchedRedirect.to);
+  }
+
+  if (!product) {
+    notFound();
+  }
+
+  // Nếu sản phẩm không phải EBOOK mà là COURSE -> chuyển hướng chuẩn sang /khoa-hoc/[slug]
+  if (!isEbookProduct(product)) {
+    permanentRedirect(`/khoa-hoc/${product.slug}`);
+  }
+
+  const redirectToSlug = product.redirectToSlug;
+  if (redirectToSlug && redirectToSlug !== slug) {
+    permanentRedirect(`/ebook/${redirectToSlug}`);
+  }
+  if (product.slug && product.slug !== slug) {
+    permanentRedirect(`/ebook/${product.slug}`);
+  }
+
+  const baseUrl = (settings.primary_domain || "https://engnest.vn").replace(
+    /\/+$/,
+    "",
+  );
+
+  const ebookJsonLd = settings.schema_course
+    ? {
+        "@context": "https://schema.org",
+        "@type": "Book",
+        bookFormat: "https://schema.org/EBook",
+        name: product.title,
+        description:
+          product.seoDescription || product.description || product.tagBadge,
+        publisher: {
+          "@type": "Organization",
+          name: settings.site_name || "EngNest",
+          sameAs: baseUrl,
+        },
+        offers: {
+          "@type": "Offer",
+          price: product.price,
+          priceCurrency: "VND",
+          availability: "https://schema.org/InStock",
+        },
+      }
+    : null;
+
+  const faqItems = Array.isArray(product.faqs) ? product.faqs : [];
+  const faqJsonLd =
+    settings.schema_faq && faqItems.length > 0
+      ? {
+          "@context": "https://schema.org",
+          "@type": "FAQPage",
+          mainEntity: faqItems.map((f) => ({
+            "@type": "Question",
+            name: f.question,
+            acceptedAnswer: {
+              "@type": "Answer",
+              text: f.answer,
+            },
+          })),
+        }
+      : null;
+
+  const breadcrumbJsonLd = settings.schema_breadcrumb
+    ? {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          {
+            "@type": "ListItem",
+            position: 1,
+            name: "Trang chủ",
+            item: `${baseUrl}/`,
+          },
+          {
+            "@type": "ListItem",
+            position: 2,
+            name: "Ebook & Khóa học",
+            item: `${baseUrl}/ebook-khoa-hoc`,
+          },
+          {
+            "@type": "ListItem",
+            position: 3,
+            name: product.title,
+            item: `${baseUrl}/ebook/${product.slug}`,
+          },
+        ],
+      }
+    : null;
+
+  return (
+    <>
+      {ebookJsonLd && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(ebookJsonLd) }}
+        />
+      )}
+      {faqJsonLd && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
+        />
+      )}
+      {breadcrumbJsonLd && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
+        />
+      )}
+      <CourseDetailView
+        course={product}
+        bottomBanner={settings.active_banners?.course_detail_bottom}
+      />
+    </>
+  );
+}
+
+export default function EbookDetailPage(props: PageProps) {
+  return (
+    <React.Suspense
+      fallback={
+        <div className="flex min-h-[80vh] w-full items-center justify-center bg-[#F8FAFC]">
+          <div className="size-8 animate-spin rounded-full border-2 border-primary border-t-transparent" />
+        </div>
+      }
+    >
+      <EbookDetailContent {...props} />
+    </React.Suspense>
+  );
+}

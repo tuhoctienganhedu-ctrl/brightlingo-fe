@@ -3,6 +3,7 @@
 import * as React from "react";
 import Image from "next/image";
 import { Clock, PlayCircle, Play, Users } from "lucide-react";
+import { isEbookProduct } from "@/components/features/home/data/courses.data";
 import type { CourseDetail } from "../types";
 
 interface CourseHeroSectionProps {
@@ -13,6 +14,7 @@ interface CourseHeroSectionProps {
 export function CourseHeroSection({ course, onOpenVideoDemo }: CourseHeroSectionProps) {
   const [mainTitle, subtitle] = course.title.split("–").map((part) => part.trim());
   const [hasImageError, setHasImageError] = React.useState(false);
+  const isEbook = isEbookProduct(course);
 
   const fallbackImg =
     "https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=1200&q=80";
@@ -35,7 +37,7 @@ export function CourseHeroSection({ course, onOpenVideoDemo }: CourseHeroSection
         )}
         {course.typeBadge && (
           <span className="rounded-full bg-[#FCE9D8] px-3 py-1 text-sm font-semibold text-price">
-            Học {course.typeBadge.toLowerCase()}
+            {isEbook ? course.typeBadge : `Học ${course.typeBadge.toLowerCase()}`}
           </span>
         )}
       </div>
@@ -114,7 +116,7 @@ export function CourseHeroSection({ course, onOpenVideoDemo }: CourseHeroSection
             }
             onError={() => setHasImageError(true)}
             sizes="(min-width: 1024px) 60vw, 100vw"
-            className="object-cover"
+            className={isEbook ? "object-contain p-4 sm:p-6" : "object-cover"}
           />
         </div>
       )}

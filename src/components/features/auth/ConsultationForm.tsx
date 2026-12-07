@@ -184,7 +184,7 @@ export const ConsultationForm: React.FC<ConsultationFormProps> = ({
             htmlFor="consultation-course"
             className="text-[15px] font-medium text-ink"
           >
-            Khóa học quan tâm
+            Ebook / Khóa học quan tâm
           </Label>
           <span className="text-xs font-normal text-muted-foreground">
             Không bắt buộc

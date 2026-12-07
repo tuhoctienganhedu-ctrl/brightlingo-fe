@@ -7,10 +7,12 @@ import type { CourseCurriculum } from "../types";
 
 interface CourseCurriculumSectionProps {
   curriculum: CourseCurriculum;
+  isEbook?: boolean;
 }
 
 export function CourseCurriculumSection({
   curriculum,
+  isEbook = false,
 }: CourseCurriculumSectionProps) {
   if (!curriculum || !curriculum.sections || curriculum.sections.length === 0) {
     return null;
@@ -22,7 +24,7 @@ export function CourseCurriculumSection({
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
         <div>
           <h2 className="text-[28px] font-bold leading-tight text-ink">
-            Nội dung khóa học
+            {isEbook ? "Nội dung bên trong Ebook" : "Nội dung khóa học"}
           </h2>
           {curriculum.summary && (
             <p className="mt-1 text-[15px] text-muted-foreground">

@@ -2,6 +2,7 @@ import { httpClient } from "./http-client";
 import { getApiBaseUrl } from "./config";
 import { couponApi } from "./coupon";
 import { getAttributionData } from "@/lib/utils/attribution";
+import type { ProductType } from "@/components/features/home/data/courses.data";
 import type {
   CouponApplyResult,
   OrderCreationResult,
@@ -10,10 +11,10 @@ import type {
 export interface CreateOrderPayload {
   courseId: string;
   courseSlug: string;
+  productType: ProductType;
   customerName: string;
   customerEmail: string;
   customerPhone?: string;
-  amount?: number;
   couponCode?: string;
   ref?: string;
   utmSource?: string;
@@ -28,6 +29,8 @@ export interface CreateOrderPayload {
 export interface OrderStatusResponse {
   orderId: string;
   orderCode: string;
+  productType?: ProductType;
+  productTitle?: string;
   status: "PENDING" | "PAID" | "CANCELLED" | "EXPIRED";
   amount: number;
   paidAt?: string;
@@ -67,36 +70,11 @@ export const orderApi = {
         });
       }
     } catch (error) {
-      console.warn("[orderApi.createOrder] Backend not reachable, using mock order generation:", error);
+      // Bảo mật & toàn vẹn dữ liệu: Không tự sinh đơn hàng giả trên client khi Backend từ chối (VD lệch loại Ebook/Khóa học hoặc sản phẩm ngừng bán)
+      throw error;
     }
 
-    // Giả lập độ trễ kết nối mạng tạo đơn
-    await new Promise((resolve) => setTimeout(resolve, 500));
-
-    // Giả lập tạo Order Code duy nhất theo BA (VD: BL-8921)
-    const randomCode = "EN-" + Math.floor(1000 + Math.random() * 9000);
-    const mockOrderId = "ord_" + Date.now();
-    const bankName = "MBBANK";
-    const accountName = "HA VAN MANH";
-    const accountNumber = "0399046519";
-    const amount = payload.amount || 10000;
-
-    // Chuẩn URL VietQR QuickLink: https://img.vietqr.io/image/<BANK>-<STK>-compact2.png?amount=<AMOUNT>&addInfo=<CONTENT>&accountName=<NAME>
-    const qrCodeUrl = `https://img.vietqr.io/image/MB-${accountNumber}-compact2.png?amount=${amount}&addInfo=${randomCode}&accountName=${encodeURIComponent(
-      accountName
-    )}`;
-
-    return {
-      orderId: mockOrderId,
-      orderCode: randomCode,
-      amount,
-      bankName,
-      accountName,
-      accountNumber,
-      qrCodeUrl,
-      expiresInSeconds: 600, // 10 phút đếm ngược
-      createdAt: new Date().toISOString(),
-    };
+    throw new Error("Không thể kết nối máy chủ thanh toán. Vui lòng thử lại sau.");
   },
 
   /**

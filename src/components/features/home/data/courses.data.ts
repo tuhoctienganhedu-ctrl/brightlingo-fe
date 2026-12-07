@@ -1,6 +1,29 @@
 import type { StaticImageData } from "next/image";
 
 export type BadgeVariant = "danger" | "primary" | "warning";
+export type ProductType = "EBOOK" | "COURSE";
+
+export function normalizeProductType(raw?: string | null): ProductType {
+  return String(raw || "").trim().toUpperCase() === "EBOOK" ? "EBOOK" : "COURSE";
+}
+
+export function isEbookProduct(product?: { productType?: string | null } | null): boolean {
+  return normalizeProductType(product?.productType) === "EBOOK";
+}
+
+export function getProductDetailHref(product: {
+  slug: string;
+  productType?: string | null;
+}): string {
+  return isEbookProduct(product)
+    ? `/ebook/${product.slug}`
+    : `/khoa-hoc/${product.slug}`;
+}
+
+export function stripBrandTitleSuffix(title: string, siteName = "EngNest"): string {
+  const escaped = siteName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return title.replace(new RegExp(`\\s*[–—|-]\\s*${escaped}\\s*$`, "i"), "").trim();
+}
 
 export interface CourseBadge {
   text: string;
@@ -10,6 +33,7 @@ export interface CourseBadge {
 export interface Course {
   id: string;
   slug: string;
+  productType?: ProductType;
   title: string;
   description: string;
   image: StaticImageData | string;
@@ -27,9 +51,12 @@ export interface Course {
   status?: string;
 }
 
+export type CategoryProductScope = "EBOOK" | "COURSE" | "BOTH";
+
 export interface CourseCategory {
   id: string;
   name: string;
+  product_scope?: CategoryProductScope;
 }
 
 /**

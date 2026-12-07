@@ -189,7 +189,11 @@ export default function RootLayout({
     >
       <body className="font-sans antialiased bg-background text-foreground min-h-screen flex flex-col">
         <AttributionTracker />
-        <DynamicHeader />
+        <React.Suspense
+          fallback={<div className="h-[72px] w-full border-b border-border bg-white" />}
+        >
+          <DynamicHeader />
+        </React.Suspense>
 
         {/* Main full-width: mỗi page/section tự bọc <Container> (1440px) cho nội dung */}
         <main className="w-full flex-1">{children}</main>

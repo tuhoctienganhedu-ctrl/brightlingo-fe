@@ -13,6 +13,10 @@ import { CourseEmailDeliverySection } from "./sections/CourseEmailDeliverySectio
 import { CourseFaqSection } from "./sections/CourseFaqSection";
 import { CoursePurchaseSection } from "./sections/CoursePurchaseSection";
 import { courseApi } from "@/lib/api/course";
+import {
+  isEbookProduct,
+  stripBrandTitleSuffix,
+} from "@/components/features/home/data/courses.data";
 import type { BannerItemConfig } from "@/lib/api/site-settings";
 import type { CourseDetail } from "./types";
 
@@ -27,14 +31,15 @@ export function CourseDetailView({
 }: CourseDetailViewProps) {
   const [isVideoModalOpen, setIsVideoModalOpen] = React.useState(false);
   const [isCheckoutOpen, setIsCheckoutOpen] = React.useState(false);
+  const isEbook = isEbookProduct(course);
 
   React.useEffect(() => {
     if (course?.slug) {
       courseApi.trackView(course.slug);
     }
-    const targetTitle = course?.seoTitle || course?.title;
-    if (targetTitle) {
-      document.title = targetTitle;
+    const rawTitle = course?.seoTitle || course?.title;
+    if (rawTitle) {
+      document.title = `${stripBrandTitleSuffix(rawTitle)} | EngNest`;
     }
   }, [course?.slug, course?.seoTitle, course?.title]);
 
@@ -54,10 +59,11 @@ export function CourseDetailView({
               course={course}
               onOpenVideoDemo={() => setIsVideoModalOpen(true)}
             />
-            <CourseBenefitsSection benefits={course.benefits} />
-            <CourseCurriculumSection curriculum={course.curriculum} />
-            <CourseEmailDeliverySection />
+            <CourseBenefitsSection benefits={course.benefits} isEbook={isEbook} />
+            <CourseCurriculumSection curriculum={course.curriculum} isEbook={isEbook} />
+            <CourseEmailDeliverySection isEbook={isEbook} />
             <CourseFaqSection
+              isEbook={isEbook}
               faqs={
                 Array.isArray(course.faqs) && course.faqs.length > 0
                   ? course.faqs.map((f, idx) => ({

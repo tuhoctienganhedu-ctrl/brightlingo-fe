@@ -6,13 +6,19 @@ import type { CourseBenefit } from "../types";
 
 interface CourseBenefitsSectionProps {
   benefits: CourseBenefit[];
+  isEbook?: boolean;
 }
 
-export function CourseBenefitsSection({ benefits }: CourseBenefitsSectionProps) {
+export function CourseBenefitsSection({
+  benefits,
+  isEbook = false,
+}: CourseBenefitsSectionProps) {
   return (
     <section className="rounded-2xl border border-border bg-white p-5 sm:p-7">
       {/* Tiêu đề section */}
-      <h2 className="mb-5 text-[28px] font-bold leading-tight text-ink">Sau khóa học, bạn sẽ</h2>
+      <h2 className="mb-5 text-[28px] font-bold leading-tight text-ink">
+        {isEbook ? "Bạn nhận được gì từ Ebook này?" : "Sau khóa học, bạn sẽ"}
+      </h2>
 
       {/* Danh sách 3 lợi ích */}
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">

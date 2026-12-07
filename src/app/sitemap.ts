@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { siteSettingsApi } from "@/lib/api/site-settings";
 import { courseApi } from "@/lib/api/course";
+import { getProductDetailHref } from "@/components/features/home/data/courses.data";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   "use cache";
@@ -22,7 +23,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 1.0,
     },
     {
-      url: `${baseUrl}/khoa-hoc`,
+      url: `${baseUrl}/ebook-khoa-hoc`,
       lastModified: new Date().toISOString(),
       changeFrequency: "daily",
       priority: 0.9,
@@ -62,7 +63,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const courseRoutes: MetadataRoute.Sitemap = (courses || [])
     .filter((course) => !course.status || course.status.toUpperCase() === "PUBLISHED")
     .map((course) => ({
-      url: `${baseUrl}/khoa-hoc/${course.slug}`,
+      url: `${baseUrl}${getProductDetailHref(course)}`,
       lastModified: new Date().toISOString(),
       changeFrequency: "weekly" as const,
       priority: 0.9,

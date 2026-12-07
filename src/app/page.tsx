@@ -19,6 +19,10 @@ import {
   AnnouncementBarBanner,
   HorizontalPromoBanner,
 } from "@/components/common/BannerSlot";
+import {
+  formatCurrencyVND,
+  isEbookProduct,
+} from "@/components/features/home/data/courses.data";
 import { siteSettingsApi } from "@/lib/api/site-settings";
 import { courseApi } from "@/lib/api/course";
 
@@ -32,6 +36,23 @@ async function HomePageContent() {
   ]);
   const activeBanners = settings.active_banners || {};
   const landingContent = mergeLandingContent(settings.landing_content);
+
+  // Xác định sản phẩm thanh toán trực tiếp cho 3 nút CTA trên Banner/Landing:
+  // 1. Ưu tiên khớp chính xác checkoutCourseSlug được chọn trong CMS
+  // 2. Fallback sang Ebook đầu tiên đang PUBLISHED trong DB
+  const configuredSlug = (landingContent.checkoutCourseSlug || "").trim().toLowerCase();
+  const primaryCheckoutProduct =
+    (configuredSlug
+      ? courses.find((item) => item.slug.toLowerCase() === configuredSlug)
+      : undefined) ||
+    courses.find((item) => isEbookProduct(item));
+
+  const primaryCheckoutHref = primaryCheckoutProduct
+    ? `/checkout/${primaryCheckoutProduct.slug}`
+    : undefined;
+  const primaryCheckoutPriceText = primaryCheckoutProduct
+    ? formatCurrencyVND(primaryCheckoutProduct.price)
+    : undefined;
 
   const cmsFaqItems = (settings.faqs_list || [])
     .filter((faq) => faq.question?.trim() && faq.answer?.trim())
@@ -65,6 +86,8 @@ async function HomePageContent() {
                 key={section.id}
                 banner={activeBanners.home_hero}
                 content={landingContent.hero}
+                checkoutHref={primaryCheckoutHref}
+                syncedPriceText={primaryCheckoutPriceText}
               />
             );
           case "pain_causes":
@@ -100,6 +123,8 @@ async function HomePageContent() {
               <BookContentAndGiftsSection
                 key={section.id}
                 content={landingContent.bookContentAndGifts}
+                checkoutHref={primaryCheckoutHref}
+                syncedPriceText={primaryCheckoutPriceText}
               />
             );
           case "courses":
@@ -108,6 +133,7 @@ async function HomePageContent() {
                 <CoursesSection
                   initialCourses={courses}
                   categories={categories}
+                  defaultProductType={landingContent.catalogDefaultFilter}
                 />
                 {activeBanners.home_after_courses && (
                   <HorizontalPromoBanner
