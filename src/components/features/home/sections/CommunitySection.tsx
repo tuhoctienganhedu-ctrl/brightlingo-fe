@@ -1,5 +1,6 @@
 import Image from "next/image";
-import { Check, Users } from "lucide-react";
+import Link from "next/link";
+import { Check, Lock, Users } from "lucide-react";
 import { Container } from "@/components/common/Container";
 import { IMAGES } from "@/lib/constants/images";
 import { SUPPORT_INFO } from "@/lib/constants/site-config";
@@ -29,13 +30,21 @@ export function CommunitySection({
 }: CommunitySectionProps = {}) {
   const [mainImage, ...sideImages] = COMMUNITY_IMAGES;
 
-  const groupUrl =
-    settings?.community_group_url ||
-    banner?.ctaLink ||
-    SUPPORT_INFO.communityGroupUrl;
+  // Link cộng đồng học viên chỉ mở khóa sau khi thanh toán thành công.
+  // Trên trang chủ trước khi mua, nút CTA dẫn tới luồng đặt mua nội bộ.
+  const rawBannerLink = (banner?.ctaLink || "").trim();
+  const isInternalLink =
+    rawBannerLink.startsWith("/") || rawBannerLink.startsWith("#");
+  const ctaHref = isInternalLink
+    ? rawBannerLink
+    : "/checkout/toi-tu-hoc-tieng-anh";
   const membersCount =
     settings?.community_members ?? SUPPORT_INFO.communityMembers;
-  const ctaText = banner?.ctaText || "Tham gia nhóm Facebook";
+  const rawCtaText = (banner?.ctaText || "").trim();
+  const ctaText =
+    !rawCtaText || /facebook/i.test(rawCtaText)
+      ? "Nhận Ebook & vào cộng đồng"
+      : rawCtaText;
   const customMainImage = banner?.desktopImage || "";
   const customMainAlt = banner?.altText || mainImage.alt;
   const resolvedPerks = (perks ?? COMMUNITY_PERKS).filter((item) =>
@@ -71,17 +80,21 @@ export function CommunitySection({
               ))}
             </ul>
           )}
-          <a
-            href={groupUrl}
-            target={banner?.openInNewTab === false ? "_self" : "_blank"}
-            rel="noopener noreferrer"
+          <Link
+            href={ctaHref}
             className="mt-7 inline-flex h-14 items-center justify-center gap-2 rounded-lg bg-primary px-7 text-lg font-semibold text-white transition-colors hover:bg-primary/90 max-sm:w-full"
           >
             <Users className="size-5" />
             {ctaText}
-          </a>
+          </Link>
+          <p className="mt-3 flex items-center gap-1.5 text-sm text-muted-foreground">
+            <Lock className="size-3.5 shrink-0 text-primary" />
+            <span>
+              Link tham gia cộng đồng sẽ hiển thị ngay sau khi hoàn tất thanh toán và được gửi kèm trong email.
+            </span>
+          </p>
           {membersCount && (
-            <p className="mt-3 text-[15px] text-muted-foreground">
+            <p className="mt-2 text-[15px] text-muted-foreground">
               <strong className="text-ink">{membersCount}</strong> thành viên
               đang tham gia
             </p>

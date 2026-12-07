@@ -14,6 +14,7 @@ import {
   Loader2,
   Mail,
   QrCode,
+  Users,
   X,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -121,6 +122,7 @@ export function DirectCheckoutFlow({
   const [orderResult, setOrderResult] = React.useState<OrderCreationResult | null>(null);
   const [hasImageError, setHasImageError] = React.useState(false);
   const [paidResourceLink, setPaidResourceLink] = React.useState<string | undefined>(undefined);
+  const [paidCommunityLink, setPaidCommunityLink] = React.useState<string | undefined>(undefined);
   const stepHeadingRef = React.useRef<HTMLHeadingElement | null>(null);
   const hasMountedRef = React.useRef(false);
 
@@ -190,6 +192,9 @@ export function DirectCheckoutFlow({
     (statusRes?: OrderStatusResponse) => {
       if (statusRes?.resourceLink) {
         setPaidResourceLink(statusRes.resourceLink);
+      }
+      if (statusRes?.communityLink) {
+        setPaidCommunityLink(statusRes.communityLink);
       }
       setStep("DONE");
       if (typeof window !== "undefined") {
@@ -675,6 +680,37 @@ export function DirectCheckoutFlow({
                   <Download className="size-5" />
                   {copy.downloadCta}
                 </a>
+              )}
+
+              {/* Link cộng đồng học viên CHỈ mở khóa sau khi Backend xác nhận PAID */}
+              {Boolean(paidCommunityLink) && (
+                <div className="w-full rounded-2xl border border-amber-200 bg-amber-50/70 p-4 text-left sm:p-5">
+                  <div className="flex items-start gap-3">
+                    <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-amber-100 text-amber-700">
+                      <Users className="size-5" />
+                    </div>
+                    <div className="min-w-0 flex-1 space-y-2">
+                      <div>
+                        <p className="font-semibold text-ink">
+                          Tham gia Cộng đồng Tự học tiếng Anh
+                        </p>
+                        <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
+                          Quyền lợi dành riêng cho học viên đã thanh toán — cùng thực hành mỗi ngày với tác giả và các bạn học khác.
+                        </p>
+                      </div>
+                      <a
+                        href={paidCommunityLink}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-amber-600 px-4 py-2.5 text-sm font-bold text-white shadow-sm transition-colors hover:bg-amber-700 cursor-pointer"
+                      >
+                        <Users className="size-4" />
+                        Vào nhóm Cộng đồng ngay
+                        <ExternalLink className="size-4" />
+                      </a>
+                    </div>
+                  </div>
+                </div>
               )}
 
               <div className="flex w-full flex-col gap-3 sm:flex-row">

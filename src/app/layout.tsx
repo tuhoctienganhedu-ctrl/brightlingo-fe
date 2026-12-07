@@ -126,7 +126,6 @@ async function DynamicFooterAndScripts() {
         email: settings.support_email,
         sameAs: [
           settings.fanpage_url,
-          settings.community_group_url,
           settings.zalo_url,
           settings.youtube_tiktok_url,
         ].filter(Boolean),

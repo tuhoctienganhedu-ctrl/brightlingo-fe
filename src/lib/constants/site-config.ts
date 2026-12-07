@@ -17,7 +17,7 @@ export const SUPPORT_INFO = {
   workingHours: "08:00 - 22:00 mỗi ngày",
   zaloUrl: "https://zalo.me/",
   fanpageUrl: "https://facebook.com/",
-  communityGroupUrl: "https://facebook.com/groups/",
+  communityGroupUrl: "",
   communityGroupName: "Cộng đồng Tự học tiếng Anh EngNest",
   communityMembers: "",
 } as const;

@@ -8,9 +8,11 @@ import {
   CheckCircle2,
   Clock,
   Download,
+  ExternalLink,
   Home,
   Mail,
   Sparkles,
+  Users,
 } from "lucide-react";
 import { Container } from "@/components/common";
 import { orderApi, type OrderStatusResponse } from "@/lib/api/order";
@@ -18,36 +20,44 @@ import { isEbookProduct } from "@/components/features/home/data/courses.data";
 
 function CheckoutSuccessContent() {
   const searchParams = useSearchParams();
-  const orderCode =
+  // Ưu tiên orderId bí mật (do backend đính kèm vào returnUrl) để đối soát & mở khóa link tài liệu/cộng đồng an toàn
+  const orderLookupKey =
+    searchParams.get("orderId") ||
+    searchParams.get("id") ||
+    searchParams.get("orderCode") ||
+    "";
+  const displayOrderCode =
     searchParams.get("orderCode") ||
     searchParams.get("orderId") ||
     searchParams.get("id") ||
     "";
   const [orderData, setOrderData] = useState<OrderStatusResponse | null>(null);
   const [resolvedCode, setResolvedCode] = useState<string>("");
-  const isLoading = Boolean(orderCode) && resolvedCode !== orderCode;
+  const isLoading = Boolean(orderLookupKey) && resolvedCode !== orderLookupKey;
 
   useEffect(() => {
-    if (!orderCode) return;
+    if (!orderLookupKey) return;
     let cancelled = false;
     orderApi
-      .checkPaymentStatus(orderCode)
+      .checkPaymentStatus(orderLookupKey)
       .then((res) => {
         if (!cancelled) {
           setOrderData(res);
-          setResolvedCode(orderCode);
+          setResolvedCode(orderLookupKey);
         }
       })
       .catch((err) => {
         console.warn("[CheckoutSuccess] Error checking order status:", err);
         if (!cancelled) {
-          setResolvedCode(orderCode);
+          setResolvedCode(orderLookupKey);
         }
       });
     return () => {
       cancelled = true;
     };
-  }, [orderCode]);
+  }, [orderLookupKey]);
+
+  const formattedOrderCode = orderData?.orderCode || displayOrderCode;
 
   // BR-13: Chỉ xác nhận thanh toán thành công khi Backend thực sự trả status === "PAID"
   const isVerifiedPaid = orderData?.status === "PAID";
@@ -101,11 +111,11 @@ function CheckoutSuccessContent() {
             </h1>
 
             <p className="text-sm sm:text-base text-slate-600 mb-6">
-              {orderCode ? (
+              {formattedOrderCode ? (
                 <>
                   Đơn hàng{" "}
                   <span className="font-mono font-bold text-slate-900">
-                    #{orderCode.startsWith("EN-") ? orderCode : `EN-${orderCode}`}
+                    #{formattedOrderCode.startsWith("EN-") ? formattedOrderCode : `EN-${formattedOrderCode}`}
                   </span>{" "}
                   {orderData?.productTitle && (
                     <>
@@ -147,7 +157,7 @@ function CheckoutSuccessContent() {
 
             {/* Direct Download Resource Link ONLY when Backend confirmed PAID */}
             {isVerifiedPaid && orderData?.resourceLink && (
-              <div className="mb-6">
+              <div className="mb-4">
                 <a
                   href={orderData.resourceLink}
                   target="_blank"
@@ -159,6 +169,35 @@ function CheckoutSuccessContent() {
                     ? "Bấm để tải Ebook & quà tặng ngay"
                     : "Bấm để tải tài liệu & bài học ngay"}
                 </a>
+              </div>
+            )}
+
+            {/* Community Group Link ONLY when Backend confirmed PAID */}
+            {isVerifiedPaid && orderData?.communityLink && (
+              <div className="mb-6 rounded-2xl border border-amber-200 bg-amber-50/70 p-5 text-left">
+                <div className="flex items-start gap-3.5">
+                  <div className="size-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0 mt-0.5">
+                    <Users className="size-5" />
+                  </div>
+                  <div className="min-w-0 flex-1 space-y-3">
+                    <div className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                      <strong className="text-slate-900 block mb-0.5">
+                        Tham gia Cộng đồng Tự học tiếng Anh
+                      </strong>
+                      Quyền lợi dành riêng cho học viên đã hoàn tất thanh toán — kết nối và thực hành mỗi ngày cùng tác giả.
+                    </div>
+                    <a
+                      href={orderData.communityLink}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="w-full inline-flex min-h-[44px] items-center justify-center gap-2 px-5 py-3 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-sm transition shadow-sm"
+                    >
+                      <Users className="size-4" />
+                      Vào nhóm Cộng đồng ngay
+                      <ExternalLink className="size-4" />
+                    </a>
+                  </div>
+                </div>
               </div>
             )}
 

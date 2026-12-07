@@ -37,6 +37,7 @@ export interface OrderStatusResponse {
   customerEmail?: string;
   customerName?: string;
   resourceLink?: string;
+  communityLink?: string;
   message?: string;
 }
 

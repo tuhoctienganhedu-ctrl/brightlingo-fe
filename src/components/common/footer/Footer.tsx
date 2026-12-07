@@ -23,17 +23,16 @@ export default function Footer({ settings }: FooterProps = {}) {
   const workingHours = settings?.working_hours || SUPPORT_INFO.workingHours;
   const zaloUrl = settings?.zalo_url || SUPPORT_INFO.zaloUrl;
   const fanpageUrl = settings?.fanpage_url || SUPPORT_INFO.fanpageUrl;
-  const communityGroupUrl =
-    settings?.community_group_url || SUPPORT_INFO.communityGroupUrl;
   const youtubeTiktokUrl = settings?.youtube_tiktok_url || "";
   const siteName = settings?.site_name || "EngNest";
 
+  // Link cộng đồng học viên chỉ mở sau khi thanh toán, không công khai tại Footer
   const socialLinks = [
-    { label: "Zalo", href: zaloUrl, icon: MessageCircle },
-    { label: "Fanpage", href: fanpageUrl, icon: ThumbsUp },
-    { label: "Nhóm cộng đồng", href: communityGroupUrl, icon: Users },
+    { label: "Zalo", href: zaloUrl, icon: MessageCircle, external: true },
+    { label: "Fanpage", href: fanpageUrl, icon: ThumbsUp, external: true },
+    { label: "Cộng đồng", href: "/#cong-dong", icon: Users, external: false },
     ...(youtubeTiktokUrl
-      ? [{ label: "Video", href: youtubeTiktokUrl, icon: Video }]
+      ? [{ label: "Video", href: youtubeTiktokUrl, icon: Video, external: true }]
       : []),
   ];
 
@@ -99,18 +98,29 @@ export default function Footer({ settings }: FooterProps = {}) {
                 socialLinks.length === 4 ? "grid-cols-2 sm:grid-cols-4" : "grid-cols-3"
               }`}
             >
-              {socialLinks.map(({ label, href, icon: Icon }) => (
-                <a
-                  key={label}
-                  href={href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-white/10 px-3 py-2 text-xs font-semibold text-white transition hover:bg-white/20"
-                >
-                  <Icon className="size-3.5" />
-                  {label}
-                </a>
-              ))}
+              {socialLinks.map(({ label, href, icon: Icon, external }) =>
+                external ? (
+                  <a
+                    key={label}
+                    href={href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-white/10 px-3 py-2 text-xs font-semibold text-white transition hover:bg-white/20"
+                  >
+                    <Icon className="size-3.5" />
+                    {label}
+                  </a>
+                ) : (
+                  <Link
+                    key={label}
+                    href={href}
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-white/10 px-3 py-2 text-xs font-semibold text-white transition hover:bg-white/20"
+                  >
+                    <Icon className="size-3.5" />
+                    {label}
+                  </Link>
+                ),
+              )}
             </div>
           </div>
         </div>
