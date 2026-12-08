@@ -161,6 +161,9 @@ async function HomePageContent() {
                 key={section.id}
                 settings={settings}
                 ctaContent={landingContent.communityAndFinalCta}
+                bundleContent={landingContent.bookContentAndGifts}
+                checkoutHref={primaryCheckoutHref}
+                syncedPriceText={primaryCheckoutPriceText}
               />
             );
           default:

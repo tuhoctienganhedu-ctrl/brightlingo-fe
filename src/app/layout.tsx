@@ -10,6 +10,8 @@ import AttributionTracker from "@/components/common/AttributionTracker";
 import { SITE_SETTINGS } from "@/lib/constants/site-config";
 import { IMAGES } from "@/lib/constants/images";
 import { siteSettingsApi } from "@/lib/api/site-settings";
+import { courseApi } from "@/lib/api/course";
+import { isEbookProduct } from "@/components/features/home/data/courses.data";
 import "./globals.css";
 import { Be_Vietnam_Pro, Lora } from "next/font/google";
 import { cn } from "@/lib/utils";
@@ -104,9 +106,32 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
+async function getCachedPrimaryCheckoutHref(configuredSlug?: string) {
+  "use cache";
+  cacheLife("minutes");
+  const normalizedConfiguredSlug = (configuredSlug || "").trim().toLowerCase();
+  try {
+    const courses = await courseApi.getAll(undefined, { cached: true });
+    const primaryProduct =
+      (normalizedConfiguredSlug
+        ? courses.find(
+            (item) => item.slug.toLowerCase() === normalizedConfiguredSlug,
+          )
+        : undefined) || courses.find((item) => isEbookProduct(item));
+    return primaryProduct ? `/checkout/${primaryProduct.slug}` : undefined;
+  } catch {
+    return normalizedConfiguredSlug
+      ? `/checkout/${normalizedConfiguredSlug}`
+      : undefined;
+  }
+}
+
 async function DynamicHeader() {
   const settings = await getCachedSettings();
-  return <Header settings={settings} />;
+  const primaryCheckoutHref = await getCachedPrimaryCheckoutHref(
+    settings.landing_content?.checkoutCourseSlug,
+  );
+  return <Header settings={settings} checkoutHref={primaryCheckoutHref} />;
 }
 
 async function DynamicFooterAndScripts() {

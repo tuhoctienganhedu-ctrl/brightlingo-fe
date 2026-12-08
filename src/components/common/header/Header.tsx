@@ -25,12 +25,21 @@ const NAV_ITEMS: readonly NavItem[] = [
 
 interface HeaderProps {
   settings?: PublicSiteSettings;
+  checkoutHref?: string;
 }
 
-export default function Header({ settings }: HeaderProps = {}) {
+export default function Header({ settings, checkoutHref }: HeaderProps = {}) {
   const pathname = usePathname();
   const [isMenuOpen, setIsMenuOpen] = React.useState(false);
   const hotline = settings?.hotline || SUPPORT_INFO.hotline;
+  const configuredSlug = settings?.landing_content?.checkoutCourseSlug?.trim();
+  const resolvedCheckoutHref =
+    checkoutHref ||
+    (configuredSlug ? `/checkout/${configuredSlug}` : undefined) ||
+    (settings?.active_banners?.home_hero?.ctaLink?.startsWith("/checkout/")
+      ? settings.active_banners.home_hero.ctaLink
+      : undefined) ||
+    "/#tu-van";
 
   React.useEffect(() => {
     if (pathname === "/" && settings?.meta_title) {
@@ -81,10 +90,10 @@ export default function Header({ settings }: HeaderProps = {}) {
         {/* CTA */}
         <div className="flex items-center gap-2">
           <Link
-            href="/#tu-van"
-            className="hidden h-11 items-center justify-center gap-2 rounded-lg border-[1.5px] border-primary px-5 text-[15px] font-semibold text-primary transition-colors hover:bg-primary hover:text-white sm:inline-flex"
+            href={resolvedCheckoutHref}
+            className="hidden h-11 items-center justify-center rounded-lg bg-accent px-5 text-[15px] font-bold text-white shadow-sm transition-colors hover:bg-accent/90 sm:inline-flex"
           >
-            Nhận tư vấn
+            Nhận ebook ngay
           </Link>
 
           {/* Mobile: gọi hotline + mở menu */}
@@ -121,11 +130,11 @@ export default function Header({ settings }: HeaderProps = {}) {
             </Link>
           ))}
           <Link
-            href="/#tu-van"
+            href={resolvedCheckoutHref}
             onClick={() => setIsMenuOpen(false)}
-            className="mt-4 flex h-12 items-center justify-center rounded-lg bg-primary text-base font-semibold text-white"
+            className="mt-4 flex h-12 items-center justify-center rounded-lg bg-accent text-base font-bold text-white transition-colors hover:bg-accent/90"
           >
-            Nhận tư vấn
+            Nhận ebook ngay
           </Link>
         </nav>
       )}

@@ -796,7 +796,7 @@ export const BUNDLE_OFFER_CONTENT = {
 export const FINAL_CTA_CONTENT = {
   title: "Sáu tháng nữa, bạn muốn tiếng Anh của mình đang ở đâu?",
   description:
-    "Bạn vẫn có thể học như trước. Hoặc bắt đầu bằng 5 phút hôm nay, theo cách nhẹ nhàng nhưng đều đặn. Để lại thông tin nếu cần hỗ trợ chọn lộ trình phù hợp.",
+    "Bạn vẫn có thể học như trước. Hoặc bắt đầu bằng 5 phút hôm nay, theo cách nhẹ nhàng nhưng đều đặn. Liên hệ Hotline/Zalo bên dưới nếu bạn cần hỗ trợ chọn lộ trình phù hợp.",
   quoteText: "“Hẹn gặp bạn ở phiên bản tốt hơn của chính bạn.”",
   authorName: "Trịnh Nhung",
 } as const;

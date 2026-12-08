@@ -1,14 +1,12 @@
 import * as React from "react";
-import { Clock, Mail, Phone } from "lucide-react";
+import Link from "next/link";
+import { ArrowRight, Check, Clock, Mail, Phone } from "lucide-react";
 import { Container } from "@/components/common/Container";
 import { cn } from "@/lib/utils";
 import { SUPPORT_INFO } from "@/lib/constants/site-config";
 import type { PublicSiteSettings } from "@/lib/api/site-settings";
 import {
-  ConsultationForm,
-  type ConsultationFormProps,
-} from "@/components/features/auth";
-import {
+  DEFAULT_LANDING_CONTENT,
   FINAL_CTA_CONTENT,
   type LandingContentConfig,
 } from "../data/landing-content.data";
@@ -19,9 +17,16 @@ export interface ConsultationSectionProps {
   title?: string;
   description?: string;
   ctaContent?: LandingContentConfig["communityAndFinalCta"];
-  formProps?: ConsultationFormProps;
+  bundleContent?: LandingContentConfig["bookContentAndGifts"];
+  /** Đường dẫn Direct Checkout đồng bộ từ sản phẩm chủ lực trong DB (/checkout/[slug]) */
+  checkoutHref?: string;
+  /** Giá bán đồng bộ từ DB (VD: 199.000đ) */
+  syncedPriceText?: string;
   settings?: PublicSiteSettings;
 }
+
+const LEGACY_FORM_PROMPT_SENTENCE =
+  "Để lại thông tin nếu cần hỗ trợ chọn lộ trình phù hợp.";
 
 export function ConsultationSection({
   id = "tu-van",
@@ -29,7 +34,9 @@ export function ConsultationSection({
   title,
   description,
   ctaContent,
-  formProps,
+  bundleContent = DEFAULT_LANDING_CONTENT.bookContentAndGifts,
+  checkoutHref,
+  syncedPriceText,
   settings,
 }: ConsultationSectionProps) {
   const hotline = settings?.hotline || SUPPORT_INFO.hotline;
@@ -38,14 +45,43 @@ export function ConsultationSection({
 
   const resolvedTitle =
     title || ctaContent?.finalCtaTitle || FINAL_CTA_CONTENT.title;
-  const resolvedDescription =
+  const rawDescription =
     description ||
     ctaContent?.finalCtaDescription ||
     FINAL_CTA_CONTENT.description;
+  const resolvedDescription = rawDescription.includes(
+    LEGACY_FORM_PROMPT_SENTENCE,
+  )
+    ? rawDescription
+        .replace(
+          LEGACY_FORM_PROMPT_SENTENCE,
+          "Liên hệ Hotline/Zalo bên dưới nếu bạn cần hỗ trợ chọn lộ trình phù hợp.",
+        )
+        .trim()
+    : rawDescription;
   const resolvedQuote =
     ctaContent?.finalCtaQuoteText ?? FINAL_CTA_CONTENT.quoteText;
   const resolvedAuthor =
     ctaContent?.finalCtaAuthorName ?? FINAL_CTA_CONTENT.authorName;
+
+  const resolveBundleHref = (rawHref?: string) => {
+    const clean = (rawHref || "").trim();
+    const isLegacyAnchor =
+      !clean ||
+      clean === "/#khoa-hoc-noi-bat" ||
+      clean === "#khoa-hoc-noi-bat";
+    if (checkoutHref && (isLegacyAnchor || clean.startsWith("/checkout/"))) {
+      return checkoutHref;
+    }
+    return clean || checkoutHref || "/#khoa-hoc-noi-bat";
+  };
+
+  const bundleCtaHref = resolveBundleHref(bundleContent.bundleCtaHref);
+  const resolvedBundlePrice =
+    syncedPriceText || bundleContent.bundleDisplayPrice;
+  const visibleBundleItems = bundleContent.bundleIncludedItems.filter((item) =>
+    item.trim(),
+  );
 
   return (
     <section
@@ -94,8 +130,41 @@ export function ConsultationSection({
             </ul>
           </div>
 
-          <div className="w-full rounded-2xl bg-white p-5 text-ink shadow-xl sm:p-7">
-            <ConsultationForm source="Trang chủ" {...formProps} />
+          <div className="w-full rounded-3xl border border-white/20 bg-ink p-6 text-center shadow-xl sm:p-8 lg:p-10">
+            <span className="inline-flex rounded-full bg-white/10 px-3 py-1 text-xs font-bold uppercase tracking-wider text-[#F6B76B]">
+              {bundleContent.bundleEyebrow}
+            </span>
+
+            {visibleBundleItems.length > 0 && (
+              <ul className="mx-auto mt-6 max-w-md space-y-3 text-left">
+                {visibleBundleItems.map((includedItem) => (
+                  <li
+                    key={includedItem}
+                    className="flex items-start gap-3 text-base font-semibold text-white"
+                  >
+                    <Check
+                      className="mt-1 size-5 shrink-0 text-[#F6B76B]"
+                      aria-hidden="true"
+                    />
+                    <span>{includedItem}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+
+            <p className="mt-8 text-4xl font-bold tracking-tight text-white sm:text-5xl">
+              {resolvedBundlePrice}
+            </p>
+            <p className="mt-2 text-base text-white/80">
+              {bundleContent.bundleDailyBreakdownNote}
+            </p>
+            <Link
+              href={bundleCtaHref}
+              className="mt-6 inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-lg bg-accent px-8 py-3 text-base font-bold text-white transition-colors hover:bg-accent/90 sm:w-auto sm:text-lg"
+            >
+              {bundleContent.bundleCtaText}
+              <ArrowRight className="size-5 shrink-0" />
+            </Link>
           </div>
         </div>
       </Container>
