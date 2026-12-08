@@ -160,8 +160,7 @@ function CheckoutSuccessContent() {
               <div className="mb-4">
                 <a
                   href={orderData.resourceLink}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                  download
                   className="w-full flex items-center justify-center gap-2.5 px-6 py-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-base transition shadow-md hover:shadow-lg"
                 >
                   <Download className="size-5" />

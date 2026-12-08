@@ -673,8 +673,7 @@ export function DirectCheckoutFlow({
               {Boolean(paidResourceLink) && (
                 <a
                   href={paidResourceLink}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                  download
                   className="flex h-14 w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 text-base font-bold text-white shadow-md transition-colors hover:bg-emerald-700 cursor-pointer"
                 >
                   <Download className="size-5" />
