@@ -19,15 +19,21 @@ const PURCHASE_PERKS = [
 interface CoursePurchaseSectionProps {
   course: CourseDetail;
   onBuy: () => void;
+  hotline?: string;
 }
 
 /**
  * Thẻ giá & nút "Mua khóa học": sidebar sticky trên desktop, thanh cố định dưới đáy trên mobile.
  */
-export function CoursePurchaseSection({ course, onBuy }: CoursePurchaseSectionProps) {
+export function CoursePurchaseSection({
+  course,
+  onBuy,
+  hotline,
+}: CoursePurchaseSectionProps) {
   const savings = course.originalPrice - course.price;
   const isEbook = isEbookProduct(course);
   const buyButtonLabel = isEbook ? "Mua Ebook ngay" : "Mua khóa học";
+  const resolvedHotline = (hotline || "").trim() || SUPPORT_INFO.hotline;
 
   return (
     <>
@@ -70,14 +76,14 @@ export function CoursePurchaseSection({ course, onBuy }: CoursePurchaseSectionPr
         </div>
 
         <a
-          href={`tel:${SUPPORT_INFO.hotline.replace(/\s/g, "")}`}
+          href={`tel:${resolvedHotline.replace(/\s/g, "")}`}
           className="flex items-center gap-3 rounded-2xl bg-mint p-5 text-ink hover:bg-mint/80"
         >
           <Phone className="size-5 shrink-0 text-primary" />
           <span className="text-[15px]">
             Cần tư vấn trước khi mua?
             <br />
-            <strong>{SUPPORT_INFO.hotline}</strong> (Zalo)
+            <strong>{resolvedHotline}</strong> (Zalo)
           </span>
         </a>
       </aside>

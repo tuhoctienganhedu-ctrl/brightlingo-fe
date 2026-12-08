@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Image from "next/image";
-import { Clock, PlayCircle, Play, Users } from "lucide-react";
+import { Clock, PlayCircle, Play } from "lucide-react";
 import { isEbookProduct } from "@/components/features/home/data/courses.data";
 import type { CourseDetail } from "../types";
 
@@ -62,12 +62,6 @@ export function CourseHeroSection({ course, onOpenVideoDemo }: CourseHeroSection
           <span className="flex items-center gap-1.5">
             <Clock className="size-4 text-primary" />
             {course.curriculum.totalDuration}
-          </span>
-        )}
-        {course.studentsCount && (
-          <span className="flex items-center gap-1.5">
-            <Users className="size-4 text-primary" />
-            {course.studentsCount}
           </span>
         )}
       </div>

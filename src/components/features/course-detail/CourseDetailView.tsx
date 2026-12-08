@@ -12,22 +12,33 @@ import { CourseCurriculumSection } from "./sections/CourseCurriculumSection";
 import { CourseEmailDeliverySection } from "./sections/CourseEmailDeliverySection";
 import { CourseFaqSection } from "./sections/CourseFaqSection";
 import { CoursePurchaseSection } from "./sections/CoursePurchaseSection";
+import { EbookLandingDetailContent } from "./sections/EbookLandingDetailContent";
 import { courseApi } from "@/lib/api/course";
 import {
   isEbookProduct,
   stripBrandTitleSuffix,
 } from "@/components/features/home/data/courses.data";
+import type { LandingContentConfig } from "@/components/features/home/data/landing-content.data";
 import type { BannerItemConfig } from "@/lib/api/site-settings";
 import type { CourseDetail } from "./types";
 
 interface CourseDetailViewProps {
   course: CourseDetail;
   bottomBanner?: BannerItemConfig | null;
+  /** Khi là Ebook chủ lực Landing Page, đồng bộ nội dung cột trái theo Landing Page Trang chủ */
+  landingContent?: LandingContentConfig;
+  /** FAQ mặc định từ CMS (dùng fallback nếu sản phẩm chưa có FAQ riêng) */
+  siteFaqs?: Array<{ question: string; answer: string }>;
+  /** Hotline từ CMS */
+  hotline?: string;
 }
 
 export function CourseDetailView({
   course,
   bottomBanner,
+  landingContent,
+  siteFaqs,
+  hotline,
 }: CourseDetailViewProps) {
   const [isVideoModalOpen, setIsVideoModalOpen] = React.useState(false);
   const [isCheckoutOpen, setIsCheckoutOpen] = React.useState(false);
@@ -59,9 +70,27 @@ export function CourseDetailView({
               course={course}
               onOpenVideoDemo={() => setIsVideoModalOpen(true)}
             />
-            <CourseBenefitsSection benefits={course.benefits} isEbook={isEbook} />
-            <CourseCurriculumSection curriculum={course.curriculum} isEbook={isEbook} />
-            <CourseEmailDeliverySection isEbook={isEbook} />
+            {landingContent ? (
+              <>
+                <EbookLandingDetailContent landingContent={landingContent} />
+                <CourseCurriculumSection
+                  curriculum={course.curriculum}
+                  isEbook={isEbook}
+                />
+              </>
+            ) : (
+              <>
+                <CourseBenefitsSection
+                  benefits={course.benefits}
+                  isEbook={isEbook}
+                />
+                <CourseCurriculumSection
+                  curriculum={course.curriculum}
+                  isEbook={isEbook}
+                />
+                <CourseEmailDeliverySection isEbook={isEbook} />
+              </>
+            )}
             <CourseFaqSection
               isEbook={isEbook}
               faqs={
@@ -71,7 +100,13 @@ export function CourseDetailView({
                       question: f.question,
                       answer: f.answer,
                     }))
-                  : undefined
+                  : Array.isArray(siteFaqs) && siteFaqs.length > 0
+                    ? siteFaqs.map((f, idx) => ({
+                        id: `site-faq-${idx}`,
+                        question: f.question,
+                        answer: f.answer,
+                      }))
+                    : undefined
               }
             />
             {bottomBanner && (
@@ -82,6 +117,7 @@ export function CourseDetailView({
           <CoursePurchaseSection
             course={course}
             onBuy={() => setIsCheckoutOpen(true)}
+            hotline={hotline}
           />
         </div>
       </Container>

@@ -5,6 +5,7 @@ import { notFound, permanentRedirect } from "next/navigation";
 import { courseApi } from "@/lib/api/course";
 import { siteSettingsApi } from "@/lib/api/site-settings";
 import { CourseDetailView } from "@/components/features/course-detail";
+import { mergeLandingContent } from "@/components/features/home";
 import {
   isEbookProduct,
   stripBrandTitleSuffix,
@@ -177,6 +178,19 @@ async function EbookDetailContent({ params }: PageProps) {
       }
     : null;
 
+  const landingContent = mergeLandingContent(settings.landing_content);
+  const configuredSlug = (landingContent.checkoutCourseSlug || "")
+    .trim()
+    .toLowerCase();
+  const normalizedProductSlug = (product.slug || "").trim().toLowerCase();
+  const isPrimaryLandingEbook = configuredSlug
+    ? normalizedProductSlug === configuredSlug
+    : normalizedProductSlug === "toi-tu-hoc-tieng-anh";
+
+  const siteFaqs = (settings.faqs_list || []).filter(
+    (faq) => faq.question?.trim() && faq.answer?.trim(),
+  );
+
   return (
     <>
       {ebookJsonLd && (
@@ -200,6 +214,9 @@ async function EbookDetailContent({ params }: PageProps) {
       <CourseDetailView
         course={product}
         bottomBanner={settings.active_banners?.course_detail_bottom}
+        landingContent={isPrimaryLandingEbook ? landingContent : undefined}
+        siteFaqs={isPrimaryLandingEbook ? siteFaqs : undefined}
+        hotline={settings.hotline}
       />
     </>
   );
