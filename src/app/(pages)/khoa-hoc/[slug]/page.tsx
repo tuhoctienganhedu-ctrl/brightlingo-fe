@@ -1,7 +1,7 @@
 import * as React from "react";
 import type { Metadata } from "next";
 import { cacheLife } from "next/cache";
-import { notFound, permanentRedirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { courseApi } from "@/lib/api/course";
 import { siteSettingsApi } from "@/lib/api/site-settings";
 import { CourseDetailView } from "@/components/features/course-detail";
@@ -95,32 +95,33 @@ async function CourseDetailContent({ params }: PageProps) {
     siteSettingsApi.getPublicSettings(),
   ]);
 
-  // Handle 301 Redirects configured in CMS or auto-created when slug changes
-  const matchedRedirect = (settings.redirects_301 || []).find(
-    (r) =>
-      r.from === `/khoa-hoc/${slug}` ||
-      r.from === `khoa-hoc/${slug}` ||
-      r.from === `/${slug}`,
-  );
-  if (matchedRedirect?.to && matchedRedirect.to !== `/khoa-hoc/${slug}`) {
-    permanentRedirect(matchedRedirect.to);
-  }
-
+  // Ưu tiên khóa học thật trong DB: chỉ kiểm tra redirects_301 khi slug không tồn tại, tránh vòng lặp vô hạn khi đổi slug qua lại
   if (!course) {
+    const matchedRedirect = (settings.redirects_301 || []).find(
+      (r) =>
+        r.from === `/khoa-hoc/${slug}` ||
+        r.from === `/ebook/${slug}` ||
+        r.from === `khoa-hoc/${slug}` ||
+        r.from === `/${slug}`,
+    );
+    const targetPath = matchedRedirect?.to?.trim().replace(/\/+$/, "");
+    if (targetPath && targetPath !== `/khoa-hoc/${slug}`) {
+      redirect(targetPath);
+    }
     notFound();
   }
 
   // Nếu sản phẩm là EBOOK -> tự động chuyển hướng chuẩn sang /ebook/[slug]
   if (isEbookProduct(course)) {
-    permanentRedirect(`/ebook/${course.slug}`);
+    redirect(`/ebook/${course.slug}`);
   }
 
   const redirectToSlug = course.redirectToSlug;
   if (redirectToSlug && redirectToSlug !== slug) {
-    permanentRedirect(`/khoa-hoc/${redirectToSlug}`);
+    redirect(`/khoa-hoc/${redirectToSlug}`);
   }
   if (course.slug && course.slug !== slug) {
-    permanentRedirect(`/khoa-hoc/${course.slug}`);
+    redirect(`/khoa-hoc/${course.slug}`);
   }
 
   const baseUrl = (settings.primary_domain || "https://engnest.vn").replace(/\/+$/, "");

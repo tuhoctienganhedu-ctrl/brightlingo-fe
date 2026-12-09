@@ -1,6 +1,6 @@
 import * as React from "react";
 import type { Metadata } from "next";
-import { notFound, permanentRedirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { Phone, ShieldCheck } from "lucide-react";
 import {
   Breadcrumb,
@@ -43,29 +43,31 @@ async function CheckoutPageContent({ params }: CheckoutPageProps) {
     siteSettingsApi.getPublicSettings({ cached: false }),
   ]);
 
-  // Kiểm tra 301 redirect nếu slug đã được đổi trong CMS
-  const matchedRedirect = (settings.redirects_301 || []).find(
-    (r) =>
-      r.from === `/khoa-hoc/${slug}` ||
-      r.from === `/checkout/${slug}` ||
-      r.from === `khoa-hoc/${slug}` ||
-      r.from === `/${slug}`,
-  );
-  if (!course && matchedRedirect?.to) {
-    const redirectedSlug = matchedRedirect.to
-      .replace(/^\/(khoa-hoc|checkout)\//, "")
-      .replace(/^\//, "");
-    if (redirectedSlug && redirectedSlug !== slug) {
-      permanentRedirect(`/checkout/${redirectedSlug}`);
-    }
-  }
-
+  // Kiểm tra 301 redirect chỉ khi slug không tồn tại trong DB, tránh vòng lặp vô hạn khi đổi slug qua lại
   if (!course) {
+    const matchedRedirect = (settings.redirects_301 || []).find(
+      (r) =>
+        r.from === `/khoa-hoc/${slug}` ||
+        r.from === `/ebook/${slug}` ||
+        r.from === `/checkout/${slug}` ||
+        r.from === `khoa-hoc/${slug}` ||
+        r.from === `ebook/${slug}` ||
+        r.from === `/${slug}`,
+    );
+    if (matchedRedirect?.to) {
+      const redirectedSlug = matchedRedirect.to
+        .replace(/^\/(khoa-hoc|ebook|checkout)\//, "")
+        .replace(/^\//, "")
+        .replace(/\/+$/, "");
+      if (redirectedSlug && redirectedSlug !== slug) {
+        redirect(`/checkout/${redirectedSlug}`);
+      }
+    }
     notFound();
   }
 
   if (course.slug && course.slug !== slug) {
-    permanentRedirect(`/checkout/${course.slug}`);
+    redirect(`/checkout/${course.slug}`);
   }
 
   const isEbook = isEbookProduct(course);

@@ -1,7 +1,7 @@
 import * as React from "react";
 import type { Metadata } from "next";
 import { cacheLife } from "next/cache";
-import { notFound, permanentRedirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { courseApi } from "@/lib/api/course";
 import { siteSettingsApi } from "@/lib/api/site-settings";
 import { CourseDetailView } from "@/components/features/course-detail";
@@ -78,33 +78,33 @@ async function EbookDetailContent({ params }: PageProps) {
     siteSettingsApi.getPublicSettings(),
   ]);
 
-  // Kiểm tra 301 Redirects cấu hình trong CMS
-  const matchedRedirect = (settings.redirects_301 || []).find(
-    (r) =>
-      r.from === `/ebook/${slug}` ||
-      r.from === `/khoa-hoc/${slug}` ||
-      r.from === `ebook/${slug}` ||
-      r.from === `/${slug}`,
-  );
-  if (matchedRedirect?.to && matchedRedirect.to !== `/ebook/${slug}`) {
-    permanentRedirect(matchedRedirect.to);
-  }
-
+  // Ưu tiên sản phẩm thật trong DB: chỉ kiểm tra redirects_301 khi slug không tồn tại, tránh vòng lặp vô hạn khi đổi slug qua lại
   if (!product) {
+    const matchedRedirect = (settings.redirects_301 || []).find(
+      (r) =>
+        r.from === `/ebook/${slug}` ||
+        r.from === `/khoa-hoc/${slug}` ||
+        r.from === `ebook/${slug}` ||
+        r.from === `/${slug}`,
+    );
+    const targetPath = matchedRedirect?.to?.trim().replace(/\/+$/, "");
+    if (targetPath && targetPath !== `/ebook/${slug}`) {
+      redirect(targetPath);
+    }
     notFound();
   }
 
   // Nếu sản phẩm không phải EBOOK mà là COURSE -> chuyển hướng chuẩn sang /khoa-hoc/[slug]
   if (!isEbookProduct(product)) {
-    permanentRedirect(`/khoa-hoc/${product.slug}`);
+    redirect(`/khoa-hoc/${product.slug}`);
   }
 
   const redirectToSlug = product.redirectToSlug;
   if (redirectToSlug && redirectToSlug !== slug) {
-    permanentRedirect(`/ebook/${redirectToSlug}`);
+    redirect(`/ebook/${redirectToSlug}`);
   }
   if (product.slug && product.slug !== slug) {
-    permanentRedirect(`/ebook/${product.slug}`);
+    redirect(`/ebook/${product.slug}`);
   }
 
   const baseUrl = (settings.primary_domain || "https://engnest.vn").replace(
