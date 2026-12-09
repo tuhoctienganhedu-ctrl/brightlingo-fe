@@ -12,11 +12,11 @@ export const getApiBaseUrl = (): string => {
     window.location.hostname !== "localhost" &&
     window.location.hostname !== "127.0.0.1"
   ) {
-    return "https://brightlingo-be.onrender.com";
+    return "https://brightlingo-be-43sz.onrender.com";
   }
   // Khi chạy trên server SSR môi trường production
   if (process.env.NODE_ENV === "production") {
-    return "https://brightlingo-be.onrender.com";
+    return "https://brightlingo-be-43sz.onrender.com";
   }
   return "http://localhost:4000";
 };

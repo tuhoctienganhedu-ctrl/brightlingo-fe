@@ -26,6 +26,18 @@ export interface CreateOrderPayload {
   referrerUrl?: string;
 }
 
+export class OrderStatusFetchError extends Error {
+  status?: number;
+  isNotFound: boolean;
+
+  constructor(message: string, status?: number) {
+    super(message);
+    this.name = "OrderStatusFetchError";
+    this.status = status;
+    this.isNotFound = status === 404;
+  }
+}
+
 export interface OrderStatusResponse {
   orderId: string;
   orderCode: string;
@@ -101,6 +113,41 @@ export const orderApi = {
       amount: 399000,
       message: "Hệ thống đang chờ BankNoti xác nhận giao dịch ngân hàng...",
     };
+  },
+
+  /**
+   * Kiểm tra trạng thái đơn hàng nghiêm ngặt (KHÔNG trả về dữ liệu mock giả khi lỗi mạng/cold-start).
+   * Dùng cho trang chờ nhận tài liệu /tai-lieu/[orderId] để tự động retry khi Render đang thức dậy.
+   */
+  getOrderStatusStrict: async (
+    orderId: string,
+    signal?: AbortSignal
+  ): Promise<OrderStatusResponse> => {
+    const backendUrl = getApiBaseUrl();
+    if (!backendUrl) {
+      throw new OrderStatusFetchError("Chưa cấu hình địa chỉ máy chủ API.");
+    }
+
+    const response = await fetch(
+      `${backendUrl}/api/orders/${encodeURIComponent(orderId)}/status`,
+      {
+        method: "GET",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        cache: "no-store",
+        signal,
+      }
+    );
+
+    if (!response.ok) {
+      throw new OrderStatusFetchError(
+        `HTTP Error: ${response.status} ${response.statusText}`,
+        response.status
+      );
+    }
+
+    return (await response.json()) as OrderStatusResponse;
   },
 
   /**

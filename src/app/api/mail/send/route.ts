@@ -19,13 +19,22 @@ export async function POST(req: Request) {
       );
     }
 
-    const defaultUser = Buffer.from('dmFubWFuaDg5MzBAZ21haWwuY29t', 'base64').toString('utf8');
-    const defaultPass = Buffer.from('cnRwcnFkZHFxamxqZW5kbA==', 'base64').toString('utf8');
+    const smtpUser = (process.env.SMTP_USER || '').trim();
+    const smtpPass = (process.env.SMTP_PASS || '').replace(/\s+/g, '');
 
-    const smtpUser = process.env.SMTP_USER || defaultUser;
-    const smtpPass = (process.env.SMTP_PASS || defaultPass).replace(/\s+/g, '');
+    if (!smtpUser || !smtpPass) {
+      return NextResponse.json(
+        { error: 'SMTP_USER and SMTP_PASS are not configured on mail relay' },
+        { status: 500 },
+      );
+    }
 
-    const sender = from || `EngNest <${smtpUser}>`;
+    const isGmailSender = smtpUser.toLowerCase().endsWith('@gmail.com');
+    const normalizedFrom = typeof from === 'string' ? from.trim() : '';
+    const sender =
+      isGmailSender && (!normalizedFrom || !normalizedFrom.toLowerCase().includes(smtpUser.toLowerCase()))
+        ? `EngNest <${smtpUser}>`
+        : normalizedFrom || `EngNest <${smtpUser}>`;
 
     const transporter = nodemailer.createTransport({
       host: process.env.SMTP_HOST || 'smtp.gmail.com',
@@ -42,6 +51,7 @@ export async function POST(req: Request) {
 
     const info = await transporter.sendMail({
       from: sender,
+      replyTo: isGmailSender ? smtpUser : undefined,
       to,
       subject,
       html,
@@ -52,10 +62,11 @@ export async function POST(req: Request) {
       success: true,
       messageId: info.messageId,
     });
-  } catch (err: any) {
+  } catch (err: unknown) {
     console.error('[MailRelay API Error]:', err);
+    const errorMessage = err instanceof Error ? err.message : 'Failed to send email via Mail Relay';
     return NextResponse.json(
-      { error: err?.message || 'Failed to send email via Mail Relay' },
+      { error: errorMessage },
       { status: 500 },
     );
   }
