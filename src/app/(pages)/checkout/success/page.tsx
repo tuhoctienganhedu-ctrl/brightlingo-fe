@@ -149,8 +149,12 @@ function CheckoutSuccessContent() {
                       Gửi tới: {orderData.customerEmail}
                     </p>
                   )}
-                  Vui lòng kiểm tra hộp thư đến (Inbox) hoặc mục Thư rác / Spam để
-                  nhận quyền truy cập trọn đời.
+                  Vui lòng kiểm tra Hộp thư đến (Inbox) hoặc mục{" "}
+                  <strong className="text-slate-900">Thư rác / Spam</strong>. Nếu
+                  thấy email trong mục Spam, hãy bấm{" "}
+                  <strong className="text-slate-900">“Không phải thư rác”</strong>{" "}
+                  để mở khóa nút tải hoặc copy link dự phòng trong email dán vào
+                  trình duyệt.
                 </div>
               </div>
             )}

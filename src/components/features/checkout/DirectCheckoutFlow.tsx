@@ -70,7 +70,7 @@ export function getCheckoutProductCopy(productType: ProductType): ProductCopy {
         "Link tải Ebook & quà tặng sẽ gửi tới email này – vui lòng kiểm tra đúng chính tả.",
       doneSentTitle: "Ebook & quà tặng đã được gửi tới:",
       doneSentDesc:
-        "Hệ thống đã tự động gửi email kèm đường link tải trọn bộ Ebook và quà tặng trọn đời. Vui lòng kiểm tra hộp thư đến (Inbox) hoặc mục Quảng cáo / Thư rác (Spam).",
+        "Hệ thống đã tự động gửi email kèm đường link tải trọn bộ Ebook và quà tặng trọn đời. Vui lòng kiểm tra Hộp thư đến (Inbox) hoặc mục Quảng cáo / Thư rác (Spam) — nếu thấy thư trong Spam, hãy bấm “Không phải thư rác” để mở khóa nút bấm hoặc dùng link dự phòng trong email.",
       downloadCta: "Bấm để tải Ebook & quà tặng trọn đời ngay",
       defaultTypeBadge: "Ebook PDF trọn đời",
     };
@@ -84,7 +84,7 @@ export function getCheckoutProductCopy(productType: ProductType): ProductCopy {
       "Link khóa học sẽ gửi tới email này – vui lòng kiểm tra đúng chính tả.",
     doneSentTitle: "Tài liệu khóa học đã được gửi tới:",
     doneSentDesc:
-      "Hệ thống đã tự động gửi email kèm đường link truy cập khóa học và tài liệu trọn đời. Vui lòng kiểm tra hộp thư đến (Inbox) hoặc mục Quảng cáo / Thư rác (Spam).",
+      "Hệ thống đã tự động gửi email kèm đường link truy cập khóa học và tài liệu trọn đời. Vui lòng kiểm tra Hộp thư đến (Inbox) hoặc mục Quảng cáo / Thư rác (Spam) — nếu thấy thư trong Spam, hãy bấm “Không phải thư rác” để mở khóa nút bấm hoặc dùng link dự phòng trong email.",
     downloadCta: "Bấm để tải tài liệu & bài học trọn đời ngay",
     defaultTypeBadge: "Khóa học trọn đời",
   };
