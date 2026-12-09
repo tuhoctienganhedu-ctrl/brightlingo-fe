@@ -25,13 +25,20 @@ export async function generateMetadata({
   params,
 }: PageProps): Promise<Metadata> {
   const { slug } = await params;
-  const [product, settings] = await Promise.all([
+  const [cachedProduct, settings] = await Promise.all([
     getCachedEbook(slug),
     siteSettingsApi.getPublicSettings({ cached: true }),
   ]);
 
+  // Nếu cache trả về null (vd vừa đổi slug ngay trước đó), kiểm tra tươi từ Backend để không bị kẹt 404 ảo
+  const product =
+    cachedProduct ?? (await courseApi.getBySlug(slug, { cached: false }));
+
   if (!product) {
-    notFound();
+    // Không gọi notFound() tại generateMetadata để EbookDetailContent còn chạy kiểm tra redirects_301
+    return {
+      title: settings.site_name || "EngNest",
+    };
   }
 
   const baseUrl = (settings.primary_domain || "https://engnest.vn").replace(

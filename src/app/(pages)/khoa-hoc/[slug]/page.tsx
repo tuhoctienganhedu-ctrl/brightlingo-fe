@@ -49,13 +49,20 @@ export async function generateMetadata({
   params,
 }: PageProps): Promise<Metadata> {
   const { slug } = await params;
-  const [course, settings] = await Promise.all([
+  const [cachedCourse, settings] = await Promise.all([
     getCachedCourse(slug),
     siteSettingsApi.getPublicSettings({ cached: true }),
   ]);
 
+  // Nếu cache trả về null (vd vừa đổi slug ngay trước đó), kiểm tra tươi từ Backend để không bị kẹt 404 ảo
+  const course =
+    cachedCourse ?? (await courseApi.getBySlug(slug, { cached: false }));
+
   if (!course) {
-    notFound();
+    // Không gọi notFound() tại generateMetadata để CourseDetailContent còn chạy kiểm tra redirects_301
+    return {
+      title: settings.site_name || "EngNest",
+    };
   }
   const baseUrl = (settings.primary_domain || "https://engnest.vn").replace(/\/+$/, "");
   const siteName = settings.site_name || "EngNest";
