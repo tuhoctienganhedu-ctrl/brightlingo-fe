@@ -1,5 +1,6 @@
 import * as React from "react";
 import { LegalLayout } from "./LegalLayout";
+import { DynamicSupportPhone } from "@/components/common/SupportContactLinks";
 
 export function DeliveryPolicyView() {
   return (
@@ -68,7 +69,7 @@ export function DeliveryPolicyView() {
             Kiểm tra kỹ các thư mục <strong className="font-semibold text-slate-900">Spam (Thư rác)</strong>, <strong className="font-semibold text-slate-900">Junk</strong> hoặc tab <strong className="font-semibold text-slate-900">Promotions (Quảng cáo)</strong> trong hòm thư của bạn.
           </li>
           <li>
-            Nếu phát hiện email bị nhập sai ký tự lúc thanh toán, hãy nhắn ngay mã giao dịch ngân hàng qua Hotline <strong className="font-semibold text-primary">1900 8989</strong> hoặc Zalo hỗ trợ để chuyên viên cập nhật lại email đúng và gửi lại link cho bạn trong 30 giây.
+            Nếu phát hiện email bị nhập sai ký tự lúc thanh toán, hãy nhắn ngay mã giao dịch ngân hàng qua Hotline / Zalo <DynamicSupportPhone /> để chuyên viên cập nhật lại email đúng và gửi lại link cho bạn trong 30 giây.
           </li>
         </ol>
       </section>

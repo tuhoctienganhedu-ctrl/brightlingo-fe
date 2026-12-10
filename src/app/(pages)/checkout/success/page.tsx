@@ -15,6 +15,7 @@ import {
   Users,
 } from "lucide-react";
 import { Container } from "@/components/common";
+import { SupportContactFooter } from "@/components/common/SupportContactLinks";
 import { orderApi, type OrderStatusResponse } from "@/lib/api/order";
 import { isEbookProduct } from "@/components/features/home/data/courses.data";
 
@@ -222,6 +223,12 @@ function CheckoutSuccessContent() {
                 <ArrowRight className="size-4" />
               </Link>
             </div>
+
+            <SupportContactFooter
+              phone={orderData?.supportPhone}
+              email={orderData?.supportEmail}
+              zaloUrl={orderData?.zaloUrl}
+            />
           </>
         )}
       </div>

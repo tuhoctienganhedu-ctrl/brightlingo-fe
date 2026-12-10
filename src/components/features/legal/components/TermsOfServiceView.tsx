@@ -1,5 +1,6 @@
 import * as React from "react";
 import { LegalLayout } from "./LegalLayout";
+import { DynamicSupportPhone } from "@/components/common/SupportContactLinks";
 
 export function TermsOfServiceView() {
   return (
@@ -54,7 +55,7 @@ export function TermsOfServiceView() {
           4. Trách nhiệm của học viên
         </h2>
         <p>
-          Học viên có trách nhiệm cung cấp chính xác địa chỉ Email khi thanh toán và kiểm tra kỹ lưỡng hộp thư (bao gồm hòm thư Chính, Quảng cáo và Spam) để nhận link tài nguyên. Trường hợp phát hiện link bị lộ hoặc không truy cập được, học viên cần liên hệ ngay hotline 1900 8989 để được cấp quyền lại.
+          Học viên có trách nhiệm cung cấp chính xác địa chỉ Email khi thanh toán và kiểm tra kỹ lưỡng hộp thư (bao gồm hòm thư Chính, Quảng cáo và Spam) để nhận link tài nguyên. Trường hợp phát hiện link bị lộ hoặc không truy cập được, học viên cần liên hệ ngay Hotline / Zalo <DynamicSupportPhone /> để được cấp quyền lại.
         </p>
       </section>
     </LegalLayout>

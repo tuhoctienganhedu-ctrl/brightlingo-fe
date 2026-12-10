@@ -3,6 +3,7 @@
 import * as React from "react";
 import { cn } from "@/lib/utils";
 import { LifeBuoy, Mail, Phone, MapPin } from "lucide-react";
+import { useSupportContact } from "@/components/common/SupportContactLinks";
 import type { PolicyTab } from "./PolicyTabSwitcher";
 import { TERMS_TOC } from "../data/terms.data";
 import { PRIVACY_TOC } from "../data/privacy.data";
@@ -23,6 +24,7 @@ export function PolicySidebar({
   activeSectionId,
   className,
 }: PolicySidebarProps) {
+  const { phone, email, zaloHref } = useSupportContact();
   const isTerms = activeTab === "terms";
   const tocItems = isTerms ? TERMS_TOC : PRIVACY_TOC;
 
@@ -127,21 +129,42 @@ export function PolicySidebar({
           liệu cá nhân xin liên hệ:
         </p>
         <div className="space-y-2 text-xs">
-          <div className="flex items-center gap-2 bg-black/10 px-3 py-2 rounded-lg backdrop-blur-sm">
-            <Phone className="size-3.5 text-blue-200 shrink-0" />
-            <span className="text-blue-200">Hotline:</span>
-            <strong className="font-bold tracking-wide">1900 8989</strong>
-          </div>
-          <div className="flex items-center gap-2 bg-black/10 px-3 py-2 rounded-lg backdrop-blur-sm">
-            <Mail className="size-3.5 text-blue-200 shrink-0" />
-            <span className="text-blue-200">CSKH:</span>
-            <span className="font-medium">hotro@engnest.vn</span>
-          </div>
-          <div className="flex items-center gap-2 bg-black/10 px-3 py-2 rounded-lg backdrop-blur-sm">
-            <MapPin className="size-3.5 text-blue-200 shrink-0" />
-            <span className="text-blue-200">DPO:</span>
-            <span className="font-medium">dpo@engnest.vn</span>
-          </div>
+          {phone && (
+            <div className="flex items-center gap-2 bg-black/10 px-3 py-2 rounded-lg backdrop-blur-sm">
+              <Phone className="size-3.5 text-blue-200 shrink-0" />
+              <span className="text-blue-200">Hotline / Zalo:</span>
+              {zaloHref ? (
+                <a
+                  href={zaloHref}
+                  target={zaloHref.startsWith("http") ? "_blank" : undefined}
+                  rel={zaloHref.startsWith("http") ? "noopener noreferrer" : undefined}
+                  className="font-bold tracking-wide hover:underline"
+                >
+                  {phone}
+                </a>
+              ) : (
+                <strong className="font-bold tracking-wide">{phone}</strong>
+              )}
+            </div>
+          )}
+          {email && (
+            <div className="flex items-center gap-2 bg-black/10 px-3 py-2 rounded-lg backdrop-blur-sm min-w-0">
+              <Mail className="size-3.5 text-blue-200 shrink-0" />
+              <span className="text-blue-200 shrink-0">CSKH:</span>
+              <a href={`mailto:${email}`} className="font-medium hover:underline truncate">
+                {email}
+              </a>
+            </div>
+          )}
+          {email && (
+            <div className="flex items-center gap-2 bg-black/10 px-3 py-2 rounded-lg backdrop-blur-sm min-w-0">
+              <MapPin className="size-3.5 text-blue-200 shrink-0" />
+              <span className="text-blue-200 shrink-0">DPO:</span>
+              <a href={`mailto:${email}`} className="font-medium hover:underline truncate">
+                {email}
+              </a>
+            </div>
+          )}
         </div>
       </div>
     </aside>

@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { XCircle, ArrowLeft, BookOpen, ShieldAlert } from "lucide-react";
 import { Container } from "@/components/common";
+import { SupportContactFooter } from "@/components/common/SupportContactLinks";
 import { orderApi } from "@/lib/api/order";
 
 function CheckoutCancelContent() {
@@ -87,6 +88,8 @@ function CheckoutCancelContent() {
             Về trang chủ
           </Link>
         </div>
+
+        <SupportContactFooter label="Cần hỗ trợ thanh toán hoặc tư vấn?" />
       </div>
     </div>
   );

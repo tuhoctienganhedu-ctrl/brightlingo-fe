@@ -20,7 +20,7 @@ import {
   type OrderStatusResponse,
 } from "@/lib/api/order";
 import { isEbookProduct } from "@/components/features/home/data/courses.data";
-import { SUPPORT_INFO } from "@/lib/constants/site-config";
+import { SupportContactFooter } from "@/components/common/SupportContactLinks";
 
 export interface ResourceDownloadClientProps {
   orderId: string;
@@ -377,10 +377,12 @@ export function ResourceDownloadClient({
           </div>
         )}
 
-        <div className="mt-7 pt-5 border-t border-slate-100 text-xs text-slate-500">
-          Cần hỗ trợ tải tài liệu? Hotline / Zalo:{" "}
-          <strong className="text-slate-700">{SUPPORT_INFO.hotline}</strong>
-        </div>
+        <SupportContactFooter
+          phone={orderData?.supportPhone}
+          email={orderData?.supportEmail}
+          zaloUrl={orderData?.zaloUrl}
+          label="Cần hỗ trợ tải tài liệu?"
+        />
       </div>
     </div>
   );

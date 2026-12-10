@@ -50,6 +50,9 @@ export interface OrderStatusResponse {
   customerName?: string;
   resourceLink?: string;
   communityLink?: string;
+  supportPhone?: string;
+  supportEmail?: string;
+  zaloUrl?: string;
   message?: string;
 }
 

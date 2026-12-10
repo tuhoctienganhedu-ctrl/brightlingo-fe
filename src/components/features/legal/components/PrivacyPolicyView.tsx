@@ -1,5 +1,6 @@
 import * as React from "react";
 import { LegalLayout } from "./LegalLayout";
+import { DynamicSupportEmail } from "@/components/common/SupportContactLinks";
 
 export function PrivacyPolicyView() {
   return (
@@ -60,7 +61,7 @@ export function PrivacyPolicyView() {
           4. Thời gian lưu trữ dữ liệu & Quyền của học viên
         </h2>
         <p>
-          Dữ liệu liên hệ được lưu trữ an toàn trong suốt thời gian học viên duy trì quyền sở hữu khóa học. Học viên có toàn quyền gửi yêu cầu qua email <strong className="text-primary font-semibold">hotro@engnest.vn</strong> để kiểm tra, cập nhật hoặc xóa dữ liệu cá nhân khỏi hệ thống.
+          Dữ liệu liên hệ được lưu trữ an toàn trong suốt thời gian học viên duy trì quyền sở hữu khóa học. Học viên có toàn quyền gửi yêu cầu qua email <DynamicSupportEmail /> để kiểm tra, cập nhật hoặc xóa dữ liệu cá nhân khỏi hệ thống.
         </p>
       </section>
     </LegalLayout>
