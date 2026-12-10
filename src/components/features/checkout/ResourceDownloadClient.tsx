@@ -198,7 +198,7 @@ export function ResourceDownloadClient({
 
             <p className="text-sm sm:text-base text-slate-600 leading-relaxed mb-5">
               {elapsedSeconds >= 6
-                ? "Máy chủ đang khởi động lại sau thời gian nghỉ (có thể mất 20–45 giây). Bạn vui lòng giữ nguyên trang này, tài liệu sẽ tự động tải về ngay khi sẵn sàng."
+                ? "Hệ thống đang xác thực đơn hàng và đóng gói tài liệu bảo mật (có thể mất khoảng 20–45 giây). Bạn vui lòng giữ nguyên trang này, tài liệu sẽ tự động tải về ngay khi sẵn sàng."
                 : "Đang xác thực đơn hàng và tạo đường dẫn tải xuống an toàn. Vui lòng đợi trong giây lát..."}
             </p>
 
@@ -255,8 +255,8 @@ export function ResourceDownloadClient({
             </a>
 
             <p className="text-xs text-slate-500 mb-6 leading-relaxed">
-              Nếu trình duyệt chưa tự động tải sau vài giây (thường gặp trên
-              iPhone hoặc ứng dụng Gmail/Zalo), vui lòng bấm nút xanh phía trên.
+              Nếu trình duyệt chưa tự động tải sau vài giây, vui lòng bấm nút
+              xanh phía trên.
             </p>
 
             {orderData.communityLink && (
