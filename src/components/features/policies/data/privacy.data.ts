@@ -116,19 +116,19 @@ export const PRIVACY_ARTICLES: PrivacyArticleData[] = [
     contactInfo: [
       {
         label: "Cán bộ bảo vệ dữ liệu (Data Protection Officer - DPO)",
-        value: "Ban Pháp Chế EngNest EdTech",
+        value: "Engnest Education",
       },
       {
         label: "Email chuyên trách DPO",
-        value: "dpo@engnest.vn",
+        value: "tuhoctienganh.edu@gmail.com",
       },
       {
-        label: "Hotline",
-        value: "1900 8989",
+        label: "Hotline / Zalo",
+        value: "0971449738",
       },
       {
         label: "Địa chỉ",
-        value: "Trụ sở EngNest EdTech, TP. Hà Nội, Việt Nam.",
+        value: "Trường Vinh, Nghệ An, Việt Nam.",
       },
     ],
   },
