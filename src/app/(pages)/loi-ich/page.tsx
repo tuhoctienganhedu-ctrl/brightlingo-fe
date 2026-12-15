@@ -19,6 +19,15 @@ export const metadata: Metadata = {
   title: "Giá trị & Lợi ích bền vững cho người học",
   description:
     "Học dễ hơn, tiến bộ nhanh hơn cùng EngNest. Loại bỏ hoàn toàn các rào cản học tập truyền thống: không phí duy trì rườm rà, không lịch học gò bó, sở hữu trọn đời.",
+  alternates: {
+    canonical: "/loi-ich",
+  },
+  openGraph: {
+    title: "Giá trị & Lợi ích bền vững cho người học | EngNest",
+    description:
+      "Học dễ hơn, tiến bộ nhanh hơn cùng EngNest. Loại bỏ hoàn toàn các rào cản học tập truyền thống: không phí duy trì rườm rà, không lịch học gò bó, sở hữu trọn đời.",
+    url: "/loi-ich",
+  },
 };
 
 export default function BenefitsPage() {

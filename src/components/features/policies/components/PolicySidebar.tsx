@@ -24,7 +24,7 @@ export function PolicySidebar({
   activeSectionId,
   className,
 }: PolicySidebarProps) {
-  const { phone, email, zaloHref } = useSupportContact();
+  const { phone, email, phoneHref } = useSupportContact();
   const isTerms = activeTab === "terms";
   const tocItems = isTerms ? TERMS_TOC : PRIVACY_TOC;
 
@@ -132,12 +132,10 @@ export function PolicySidebar({
           {phone && (
             <div className="flex items-center gap-2 bg-black/10 px-3 py-2 rounded-lg backdrop-blur-sm">
               <Phone className="size-3.5 text-blue-200 shrink-0" />
-              <span className="text-blue-200">Hotline / Zalo:</span>
-              {zaloHref ? (
+              <span className="text-blue-200">Hotline:</span>
+              {phoneHref ? (
                 <a
-                  href={zaloHref}
-                  target={zaloHref.startsWith("http") ? "_blank" : undefined}
-                  rel={zaloHref.startsWith("http") ? "noopener noreferrer" : undefined}
+                  href={phoneHref}
                   className="font-bold tracking-wide hover:underline"
                 >
                   {phone}

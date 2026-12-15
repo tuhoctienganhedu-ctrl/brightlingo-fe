@@ -5,7 +5,7 @@ import { Phone, Mail, Clock, Headphones } from "lucide-react";
 import { useSupportContact } from "@/components/common/SupportContactLinks";
 
 export function LegalSupportBox() {
-  const { phone, email, zaloHref } = useSupportContact();
+  const { phone, email, phoneHref } = useSupportContact();
 
   return (
     <div className="mt-12 rounded-2xl border border-blue-100 bg-blue-50/60 p-6 sm:p-8">
@@ -27,13 +27,11 @@ export function LegalSupportBox() {
         <div className="flex items-center gap-2.5 text-slate-700">
           <Phone className="size-4 text-primary shrink-0" />
           <span>
-            Hotline / Zalo:{" "}
+            Hotline:{" "}
             {phone ? (
-              zaloHref ? (
+              phoneHref ? (
                 <a
-                  href={zaloHref}
-                  target={zaloHref.startsWith("http") ? "_blank" : undefined}
-                  rel={zaloHref.startsWith("http") ? "noopener noreferrer" : undefined}
+                  href={phoneHref}
                   className="text-slate-900 font-bold hover:text-primary hover:underline"
                 >
                   {phone}

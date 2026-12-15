@@ -18,6 +18,15 @@ export const metadata: Metadata = {
   title: "Điều khoản sử dụng dịch vụ",
   description:
     "Quy định quyền sở hữu tài liệu học tập trọn đời, bảo vệ bản quyền tác giả và trách nhiệm của học viên khi tham gia học tập tại EngNest.",
+  alternates: {
+    canonical: "/dieu-khoan-su-dung",
+  },
+  openGraph: {
+    title: "Điều khoản sử dụng dịch vụ | EngNest",
+    description:
+      "Quy định quyền sở hữu tài liệu học tập trọn đời, bảo vệ bản quyền tác giả và trách nhiệm của học viên khi tham gia học tập tại EngNest.",
+    url: "/dieu-khoan-su-dung",
+  },
 };
 
 export default function TermsOfServicePage() {

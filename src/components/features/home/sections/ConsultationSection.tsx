@@ -55,7 +55,7 @@ export function ConsultationSection({
     ? rawDescription
         .replace(
           LEGACY_FORM_PROMPT_SENTENCE,
-          "Liên hệ Hotline/Zalo bên dưới nếu bạn cần hỗ trợ chọn lộ trình phù hợp.",
+          "Liên hệ Hotline bên dưới nếu bạn cần hỗ trợ chọn lộ trình phù hợp.",
         )
         .trim()
     : rawDescription;
@@ -116,7 +116,7 @@ export function ConsultationSection({
               <li className="flex items-center gap-3">
                 <Phone className="size-5 shrink-0" />
                 <span>
-                  Hotline / Zalo: <strong>{hotline}</strong>
+                  Hotline: <strong>{hotline}</strong>
                 </span>
               </li>
               <li className="flex items-center gap-3">

@@ -380,7 +380,6 @@ export function ResourceDownloadClient({
         <SupportContactFooter
           phone={orderData?.supportPhone}
           email={orderData?.supportEmail}
-          zaloUrl={orderData?.zaloUrl}
           label="Cần hỗ trợ tải tài liệu?"
         />
       </div>

@@ -4,6 +4,7 @@ import { cacheLife } from "next/cache";
 import { notFound, redirect } from "next/navigation";
 import { courseApi } from "@/lib/api/course";
 import { siteSettingsApi } from "@/lib/api/site-settings";
+import { SITE_SETTINGS } from "@/lib/constants/site-config";
 import { CourseDetailView } from "@/components/features/course-detail";
 import {
   isEbookProduct,
@@ -45,13 +46,19 @@ async function getCachedCourse(slug: string) {
   return courseApi.getBySlug(slug, { cached: true });
 }
 
+async function getCachedPublicSettings() {
+  "use cache";
+  cacheLife("minutes");
+  return siteSettingsApi.getPublicSettings({ cached: true });
+}
+
 export async function generateMetadata({
   params,
 }: PageProps): Promise<Metadata> {
   const { slug } = await params;
   const [cachedCourse, settings] = await Promise.all([
     getCachedCourse(slug),
-    siteSettingsApi.getPublicSettings({ cached: true }),
+    getCachedPublicSettings(),
   ]);
 
   // Nếu cache trả về null (vd vừa đổi slug ngay trước đó), kiểm tra tươi từ Backend để không bị kẹt 404 ảo
@@ -61,11 +68,11 @@ export async function generateMetadata({
   if (!course) {
     // Không gọi notFound() tại generateMetadata để CourseDetailContent còn chạy kiểm tra redirects_301
     return {
-      title: settings.site_name || "EngNest",
+      title: settings.site_name || SITE_SETTINGS.site_name,
     };
   }
-  const baseUrl = (settings.primary_domain || "https://engnest.vn").replace(/\/+$/, "");
-  const siteName = settings.site_name || "EngNest";
+  const baseUrl = (settings.primary_domain || SITE_SETTINGS.site_url).replace(/\/+$/, "");
+  const siteName = settings.site_name || SITE_SETTINGS.site_name;
 
   const seoTitle = stripBrandTitleSuffix(course.seoTitle || course.title, siteName);
   const seoDesc =
@@ -97,10 +104,12 @@ export async function generateMetadata({
 
 async function CourseDetailContent({ params }: PageProps) {
   const { slug } = await params;
-  const [course, settings] = await Promise.all([
-    courseApi.getBySlug(slug),
-    siteSettingsApi.getPublicSettings(),
+  const [cachedCourse, settings] = await Promise.all([
+    getCachedCourse(slug),
+    getCachedPublicSettings(),
   ]);
+  const course =
+    cachedCourse ?? (await courseApi.getBySlug(slug, { cached: false }));
 
   // Ưu tiên khóa học thật trong DB: chỉ kiểm tra redirects_301 khi slug không tồn tại, tránh vòng lặp vô hạn khi đổi slug qua lại
   if (!course) {
@@ -131,22 +140,33 @@ async function CourseDetailContent({ params }: PageProps) {
     redirect(`/khoa-hoc/${course.slug}`);
   }
 
-  const baseUrl = (settings.primary_domain || "https://engnest.vn").replace(/\/+$/, "");
+  const baseUrl = (settings.primary_domain || SITE_SETTINGS.site_url).replace(/\/+$/, "");
+  const courseUrl = `${baseUrl}/khoa-hoc/${course.slug}`;
+  const rawSchemaImg = course.ogImage || course.image;
+  const schemaImg =
+    typeof rawSchemaImg === "string"
+      ? rawSchemaImg
+      : rawSchemaImg?.src
+        ? `${baseUrl}${rawSchemaImg.src}`
+        : undefined;
 
   const courseJsonLd = settings.schema_course
     ? {
         "@context": "https://schema.org",
         "@type": "Course",
         name: course.title,
+        url: courseUrl,
+        ...(schemaImg ? { image: schemaImg } : {}),
         description:
           course.seoDescription || course.description || course.tagBadge,
         provider: {
           "@type": "Organization",
-          name: settings.site_name || "EngNest",
+          name: settings.site_name || SITE_SETTINGS.site_name,
           sameAs: baseUrl,
         },
         offers: {
           "@type": "Offer",
+          url: courseUrl,
           price: course.price,
           priceCurrency: "VND",
           availability: "https://schema.org/InStock",

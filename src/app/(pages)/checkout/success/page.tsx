@@ -18,6 +18,7 @@ import { Container } from "@/components/common";
 import { SupportContactFooter } from "@/components/common/SupportContactLinks";
 import { orderApi, type OrderStatusResponse } from "@/lib/api/order";
 import { isEbookProduct } from "@/components/features/home/data/courses.data";
+import { trackPurchaseEventOnce } from "@/lib/utils/analytics";
 
 function CheckoutSuccessContent() {
   const searchParams = useSearchParams();
@@ -64,6 +65,19 @@ function CheckoutSuccessContent() {
   const isVerifiedPaid = orderData?.status === "PAID";
   const isEbook = isEbookProduct(orderData);
   const productLabel = isEbook ? "Ebook" : "khóa học";
+
+  useEffect(() => {
+    if (!isVerifiedPaid || !orderData) return;
+    const txId = orderData.orderCode || orderData.orderId || orderLookupKey;
+    if (!txId) return;
+    trackPurchaseEventOnce({
+      transactionId: txId,
+      value: orderData.amount ?? 0,
+      itemId: orderData.orderId || txId,
+      itemName: orderData.productTitle || (isEbook ? "Ebook EngNest" : "Khóa học EngNest"),
+      itemCategory: isEbook ? "Ebook" : "Khóa học",
+    });
+  }, [isVerifiedPaid, orderData, orderLookupKey, isEbook]);
 
   return (
     <div className="min-h-[70vh] flex items-center justify-center py-16 px-4">
@@ -227,7 +241,6 @@ function CheckoutSuccessContent() {
             <SupportContactFooter
               phone={orderData?.supportPhone}
               email={orderData?.supportEmail}
-              zaloUrl={orderData?.zaloUrl}
             />
           </>
         )}

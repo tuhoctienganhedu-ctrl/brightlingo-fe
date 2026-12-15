@@ -4,6 +4,7 @@ import { cacheLife } from "next/cache";
 import { notFound, redirect } from "next/navigation";
 import { courseApi } from "@/lib/api/course";
 import { siteSettingsApi } from "@/lib/api/site-settings";
+import { SITE_SETTINGS } from "@/lib/constants/site-config";
 import { CourseDetailView } from "@/components/features/course-detail";
 import { mergeLandingContent } from "@/components/features/home";
 import {
@@ -21,13 +22,19 @@ async function getCachedEbook(slug: string) {
   return courseApi.getBySlug(slug, { cached: true });
 }
 
+async function getCachedPublicSettings() {
+  "use cache";
+  cacheLife("minutes");
+  return siteSettingsApi.getPublicSettings({ cached: true });
+}
+
 export async function generateMetadata({
   params,
 }: PageProps): Promise<Metadata> {
   const { slug } = await params;
   const [cachedProduct, settings] = await Promise.all([
     getCachedEbook(slug),
-    siteSettingsApi.getPublicSettings({ cached: true }),
+    getCachedPublicSettings(),
   ]);
 
   // Nếu cache trả về null (vd vừa đổi slug ngay trước đó), kiểm tra tươi từ Backend để không bị kẹt 404 ảo
@@ -37,15 +44,15 @@ export async function generateMetadata({
   if (!product) {
     // Không gọi notFound() tại generateMetadata để EbookDetailContent còn chạy kiểm tra redirects_301
     return {
-      title: settings.site_name || "EngNest",
+      title: settings.site_name || SITE_SETTINGS.site_name,
     };
   }
 
-  const baseUrl = (settings.primary_domain || "https://engnest.vn").replace(
+  const baseUrl = (settings.primary_domain || SITE_SETTINGS.site_url).replace(
     /\/+$/,
     "",
   );
-  const siteName = settings.site_name || "EngNest";
+  const siteName = settings.site_name || SITE_SETTINGS.site_name;
   const rawTitle = product.seoTitle || product.title;
   const seoTitle = stripBrandTitleSuffix(rawTitle, siteName);
   const seoDesc =
@@ -80,10 +87,12 @@ export async function generateMetadata({
 
 async function EbookDetailContent({ params }: PageProps) {
   const { slug } = await params;
-  const [product, settings] = await Promise.all([
-    courseApi.getBySlug(slug),
-    siteSettingsApi.getPublicSettings(),
+  const [cachedProduct, settings] = await Promise.all([
+    getCachedEbook(slug),
+    getCachedPublicSettings(),
   ]);
+  const product =
+    cachedProduct ?? (await courseApi.getBySlug(slug, { cached: false }));
 
   // Ưu tiên sản phẩm thật trong DB: chỉ kiểm tra redirects_301 khi slug không tồn tại, tránh vòng lặp vô hạn khi đổi slug qua lại
   if (!product) {
@@ -114,10 +123,18 @@ async function EbookDetailContent({ params }: PageProps) {
     redirect(`/ebook/${product.slug}`);
   }
 
-  const baseUrl = (settings.primary_domain || "https://engnest.vn").replace(
+  const baseUrl = (settings.primary_domain || SITE_SETTINGS.site_url).replace(
     /\/+$/,
     "",
   );
+  const productUrl = `${baseUrl}/ebook/${product.slug}`;
+  const rawSchemaImg = product.ogImage || product.image;
+  const schemaImg =
+    typeof rawSchemaImg === "string"
+      ? rawSchemaImg
+      : rawSchemaImg?.src
+        ? `${baseUrl}${rawSchemaImg.src}`
+        : undefined;
 
   const ebookJsonLd = settings.schema_course
     ? {
@@ -125,15 +142,18 @@ async function EbookDetailContent({ params }: PageProps) {
         "@type": "Book",
         bookFormat: "https://schema.org/EBook",
         name: product.title,
+        url: productUrl,
+        ...(schemaImg ? { image: schemaImg } : {}),
         description:
           product.seoDescription || product.description || product.tagBadge,
         publisher: {
           "@type": "Organization",
-          name: settings.site_name || "EngNest",
+          name: settings.site_name || SITE_SETTINGS.site_name,
           sameAs: baseUrl,
         },
         offers: {
           "@type": "Offer",
+          url: productUrl,
           price: product.price,
           priceCurrency: "VND",
           availability: "https://schema.org/InStock",

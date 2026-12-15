@@ -3,11 +3,26 @@ import { getApiBaseUrl } from '@/lib/api/config';
 
 export async function middleware(req: NextRequest) {
   const url = req.nextUrl.clone();
+  const rawHost = (
+    req.headers.get('x-forwarded-host') ||
+    req.headers.get('host') ||
+    url.hostname ||
+    ''
+  )
+    .split(',')[0]
+    .trim()
+    .toLowerCase()
+    .replace(/:\d+$/, '');
 
-  // Verify course slug existence & PUBLISHED status so non-existent/DRAFT courses return true HTTP 404
-  const courseMatch = url.pathname.match(/^\/(?:khoa-hoc|courses)\/([^/]+)\/?$/);
-  if (courseMatch && courseMatch[1]) {
-    const slug = decodeURIComponent(courseMatch[1]);
+  const isTempHost =
+    rawHost.endsWith('.vercel.app') || rawHost.endsWith('.onrender.com');
+  const isPrivatePath =
+    url.pathname.startsWith('/checkout') || url.pathname.startsWith('/tai-lieu');
+
+  // Verify course/ebook slug existence & PUBLISHED status so non-existent/DRAFT slugs return true HTTP 404 (avoid Soft 404)
+  const productMatch = url.pathname.match(/^\/(?:ebook|khoa-hoc|courses)\/([^/]+)\/?$/);
+  if (productMatch && productMatch[1]) {
+    const slug = decodeURIComponent(productMatch[1]);
     try {
       const apiBase = getApiBaseUrl();
       const controller = new AbortController();
@@ -21,7 +36,11 @@ export async function middleware(req: NextRequest) {
       clearTimeout(timer);
 
       if (res.status === 404) {
-        return NextResponse.rewrite(new URL('/_not-found', req.url), { status: 404 });
+        const notFoundRes = NextResponse.rewrite(new URL('/_not-found', req.url), { status: 404 });
+        if (isTempHost) {
+          notFoundRes.headers.set('X-Robots-Tag', 'noindex, nofollow');
+        }
+        return notFoundRes;
       }
     } catch {
       // Fall through to normal SSR on network timeout
@@ -29,6 +48,11 @@ export async function middleware(req: NextRequest) {
   }
 
   const response = NextResponse.next();
+
+  // Chặn bot lập chỉ mục các domain tạm (.vercel.app / .onrender.com) và trang giao dịch riêng tư
+  if (isTempHost || isPrivatePath) {
+    response.headers.set('X-Robots-Tag', 'noindex, nofollow');
+  }
 
   // Capture ref or utm from URL and save to cookies if present
   const ref = url.searchParams.get('ref');

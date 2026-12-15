@@ -21,6 +21,7 @@ import { toast } from "sonner";
 import { DialogTitle } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
 import { orderApi, type OrderStatusResponse } from "@/lib/api/order";
+import { trackPurchaseEventOnce } from "@/lib/utils/analytics";
 import { getAttributionData } from "@/lib/utils/attribution";
 import {
   directCheckoutSchema,
@@ -197,68 +198,19 @@ export function DirectCheckoutFlow({
         setPaidCommunityLink(statusRes.communityLink);
       }
       setStep("DONE");
-      if (typeof window !== "undefined") {
-        const paidVal = orderResult?.amount ?? finalPrice;
-        const txId =
-          orderResult?.orderCode || orderResult?.orderId || String(Date.now());
-        interface CustomAnalyticsWindow extends Window {
-          gtag?: (
-            event: string,
-            action: string,
-            params: Record<string, unknown>,
-          ) => void;
-          dataLayer?: Array<Record<string, unknown>>;
-          fbq?: (
-            action: string,
-            event: string,
-            params: Record<string, unknown>,
-          ) => void;
-        }
-        const w = window as unknown as CustomAnalyticsWindow;
-        if (typeof w.gtag === "function") {
-          w.gtag("event", "purchase", {
-            transaction_id: txId,
-            value: paidVal,
-            currency: "VND",
-            items: [
-              {
-                item_id: course.id,
-                item_name: course.title,
-                item_category: productBadgeLabel,
-                price: paidVal,
-                quantity: 1,
-              },
-            ],
-          });
-        }
-        if (Array.isArray(w.dataLayer)) {
-          w.dataLayer.push({
-            event: "purchase",
-            ecommerce: {
-              transaction_id: txId,
-              value: paidVal,
-              currency: "VND",
-              items: [
-                {
-                  item_id: course.id,
-                  item_name: course.title,
-                  item_category: productBadgeLabel,
-                  price: paidVal,
-                  quantity: 1,
-                },
-              ],
-            },
-          });
-        }
-        if (typeof w.fbq === "function") {
-          w.fbq("track", "Purchase", {
-            value: paidVal,
-            currency: "VND",
-            content_ids: [course.id],
-            content_type: "product",
-          });
-        }
-      }
+      const paidVal = statusRes?.amount ?? orderResult?.amount ?? finalPrice;
+      const txId =
+        statusRes?.orderCode ||
+        orderResult?.orderCode ||
+        orderResult?.orderId ||
+        String(Date.now());
+      trackPurchaseEventOnce({
+        transactionId: txId,
+        value: paidVal,
+        itemId: course.id,
+        itemName: course.title,
+        itemCategory: productBadgeLabel,
+      });
     },
     [orderResult, finalPrice, course.id, course.title, productBadgeLabel],
   );
@@ -510,7 +462,7 @@ export function DirectCheckoutFlow({
                   htmlFor="checkout-phone"
                   className="mb-1.5 block text-[15px] font-medium text-ink"
                 >
-                  Số điện thoại / Zalo{" "}
+                  Số điện thoại{" "}
                   <span className="text-xs font-normal text-muted-foreground">
                     (Để hỗ trợ nhanh khi cần)
                   </span>

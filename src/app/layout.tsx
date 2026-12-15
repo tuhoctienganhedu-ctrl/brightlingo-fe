@@ -52,7 +52,7 @@ export async function generateMetadata(): Promise<Metadata> {
     settings.meta_description || SITE_SETTINGS.meta_description;
   const faviconUrl = settings.favicon || IMAGES.FAVICON;
   const verificationCode = extractVerificationCode(
-    settings.google_site_verification,
+    settings.google_site_verification || SITE_SETTINGS.google_site_verification,
   );
 
   let metadataBaseUrl = SITE_SETTINGS.site_url;
@@ -65,14 +65,13 @@ export async function generateMetadata(): Promise<Metadata> {
     metadataBaseUrl = SITE_SETTINGS.site_url;
   }
 
+  const ogImageUrl = settings.og_image || "/images/ebook-cover.jpg";
+
   return {
     metadataBase: new URL(metadataBaseUrl),
     title: {
       default: metaTitle,
       template: `%s | ${siteName}`,
-    },
-    alternates: {
-      canonical: "/",
     },
     description: metaDescription,
     robots: settings.noindex
@@ -95,13 +94,13 @@ export async function generateMetadata(): Promise<Metadata> {
       siteName,
       title: metaTitle,
       description: metaDescription,
-      images: [{ url: settings.og_image || "/logo-tab-1.png" }],
+      images: [{ url: ogImageUrl }],
     },
     twitter: {
       card: "summary_large_image",
       title: metaTitle,
       description: metaDescription,
-      images: [settings.og_image || "/logo-tab-1.png"],
+      images: [ogImageUrl],
     },
   };
 }
@@ -141,21 +140,34 @@ async function DynamicFooterAndScripts() {
   const gtmId = settings.gtm_id;
   const fbPixelId = settings.facebook_pixel_id;
 
+  const baseUrl = (settings.primary_domain || SITE_SETTINGS.site_url).replace(
+    /\/+$/,
+    "",
+  );
+  const siteName = settings.site_name || SITE_SETTINGS.site_name;
+
   const orgSchema = settings.schema_organization
     ? {
         "@context": "https://schema.org",
         "@type": "EducationalOrganization",
-        name: settings.site_name || SITE_SETTINGS.site_name,
-        url: settings.primary_domain || SITE_SETTINGS.site_url,
+        name: siteName,
+        url: baseUrl,
+        logo: `${baseUrl}/logo-tab-1.png`,
         telephone: settings.hotline,
         email: settings.support_email,
         sameAs: [
           settings.fanpage_url,
-          settings.zalo_url,
           settings.youtube_tiktok_url,
         ].filter(Boolean),
       }
     : null;
+
+  const websiteSchema = {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    name: siteName,
+    url: baseUrl,
+  };
 
   return (
     <>
@@ -165,6 +177,10 @@ async function DynamicFooterAndScripts() {
           dangerouslySetInnerHTML={{ __html: JSON.stringify(orgSchema) }}
         />
       )}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteSchema) }}
+      />
       <Footer settings={settings} />
       {gtmId && <GoogleTagManager gtmId={gtmId} />}
       {gaId && <GoogleAnalytics gaId={gaId} />}

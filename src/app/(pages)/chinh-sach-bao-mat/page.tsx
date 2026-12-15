@@ -18,6 +18,15 @@ export const metadata: Metadata = {
   title: "Chính sách bảo mật thông tin cá nhân",
   description:
     "Cam kết bảo vệ dữ liệu cá nhân học viên, tuân thủ Nghị định 13/2023/NĐ-CP, tuyệt đối không lưu trữ thông tin thẻ ngân hàng tại EngNest.",
+  alternates: {
+    canonical: "/chinh-sach-bao-mat",
+  },
+  openGraph: {
+    title: "Chính sách bảo mật thông tin cá nhân | EngNest",
+    description:
+      "Cam kết bảo vệ dữ liệu cá nhân học viên, tuân thủ Nghị định 13/2023/NĐ-CP, tuyệt đối không lưu trữ thông tin thẻ ngân hàng tại EngNest.",
+    url: "/chinh-sach-bao-mat",
+  },
 };
 
 export default function PrivacyPolicyPage() {

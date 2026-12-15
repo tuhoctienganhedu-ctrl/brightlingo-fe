@@ -1,5 +1,12 @@
 import * as React from "react";
+import type { Metadata } from "next";
 import { cacheLife } from "next/cache";
+
+export const metadata: Metadata = {
+  alternates: {
+    canonical: "/",
+  },
+};
 import {
   HeroSection,
   PainAndCausesSection,

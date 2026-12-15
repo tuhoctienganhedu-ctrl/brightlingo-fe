@@ -83,7 +83,7 @@ export function CoursePurchaseSection({
           <span className="text-[15px]">
             Cần tư vấn trước khi mua?
             <br />
-            <strong>{resolvedHotline}</strong> (Zalo)
+            <strong>{resolvedHotline}</strong>
           </span>
         </a>
       </aside>

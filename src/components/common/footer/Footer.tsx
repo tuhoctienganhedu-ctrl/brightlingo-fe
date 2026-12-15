@@ -1,6 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
-import { MessageCircle, ThumbsUp, Users, Video } from "lucide-react";
+import { ThumbsUp, Users, Video } from "lucide-react";
 import { IMAGES } from "@/lib/constants/images";
 import { SUPPORT_INFO } from "@/lib/constants/site-config";
 import type { PublicSiteSettings } from "@/lib/api/site-settings";
@@ -21,14 +21,12 @@ export default function Footer({ settings }: FooterProps = {}) {
   const hotline = settings?.hotline || SUPPORT_INFO.hotline;
   const email = settings?.support_email || SUPPORT_INFO.email;
   const workingHours = settings?.working_hours || SUPPORT_INFO.workingHours;
-  const zaloUrl = settings?.zalo_url || SUPPORT_INFO.zaloUrl;
   const fanpageUrl = settings?.fanpage_url || SUPPORT_INFO.fanpageUrl;
   const youtubeTiktokUrl = settings?.youtube_tiktok_url || "";
   const siteName = settings?.site_name || "EngNest";
 
   // Link cộng đồng học viên chỉ mở sau khi thanh toán, không công khai tại Footer
   const socialLinks = [
-    { label: "Zalo", href: zaloUrl, icon: MessageCircle, external: true },
     { label: "Fanpage", href: fanpageUrl, icon: ThumbsUp, external: true },
     { label: "Cộng đồng", href: "/#cong-dong", icon: Users, external: false },
     ...(youtubeTiktokUrl
@@ -54,22 +52,17 @@ export default function Footer({ settings }: FooterProps = {}) {
             </Link>
             <ul className="mt-5 space-y-1.5 text-[15px]">
               <li>
-                Hotline / Zalo: <strong className="text-white">{hotline}</strong>
+                Hotline:{" "}
+                <a
+                  href={`tel:${hotline.replace(/\D/g, "")}`}
+                  className="font-semibold text-white hover:underline"
+                >
+                  {hotline}
+                </a>
               </li>
               <li>{email}</li>
               <li>{workingHours}</li>
             </ul>
-            {(settings?.company_name ||
-              settings?.tax_id ||
-              settings?.company_address) && (
-              <div className="mt-4 space-y-1 text-xs text-white/60">
-                {settings.company_name && <div>{settings.company_name}</div>}
-                {settings.tax_id && <div>MST: {settings.tax_id}</div>}
-                {settings.company_address && (
-                  <div>Địa chỉ: {settings.company_address}</div>
-                )}
-              </div>
-            )}
           </div>
 
           {/* Chính sách */}
@@ -95,7 +88,7 @@ export default function Footer({ settings }: FooterProps = {}) {
             </p>
             <div
               className={`mt-3 grid gap-2 ${
-                socialLinks.length === 4 ? "grid-cols-2 sm:grid-cols-4" : "grid-cols-3"
+                socialLinks.length >= 3 ? "grid-cols-3" : "grid-cols-2"
               }`}
             >
               {socialLinks.map(({ label, href, icon: Icon, external }) =>

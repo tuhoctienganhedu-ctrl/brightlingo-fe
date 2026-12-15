@@ -1,6 +1,6 @@
 "use client";
 
-import React, { Suspense, useEffect, useState } from "react";
+import React, { Suspense, useEffect, useRef } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { XCircle, ArrowLeft, BookOpen, ShieldAlert } from "lucide-react";
@@ -10,26 +10,24 @@ import { orderApi } from "@/lib/api/order";
 
 function CheckoutCancelContent() {
   const searchParams = useSearchParams();
-  const rawCode =
+  const orderCode =
     searchParams.get("orderCode") ||
     searchParams.get("orderId") ||
     searchParams.get("id") ||
     "";
-  const [orderCode, setOrderCode] = useState(rawCode);
-  const [hasNotified, setHasNotified] = useState(false);
+  const notifiedCodeRef = useRef<string>("");
 
   useEffect(() => {
-    if (rawCode && !hasNotified) {
-      setHasNotified(true);
-      setOrderCode(rawCode);
+    if (orderCode && notifiedCodeRef.current !== orderCode) {
+      notifiedCodeRef.current = orderCode;
       // Đồng bộ thông báo huỷ đơn hàng về Backend & CMS
       orderApi
-        .cancelOrder(rawCode, "Khách bấm hủy trên cổng thanh toán PayOS")
+        .cancelOrder(orderCode, "Khách bấm hủy trên cổng thanh toán PayOS")
         .catch((err) => {
           console.warn("[CheckoutCancel] Error cancelling order:", err);
         });
     }
-  }, [rawCode, hasNotified]);
+  }, [orderCode]);
 
   return (
     <div className="min-h-[70vh] flex items-center justify-center py-16 px-4">
@@ -67,7 +65,7 @@ function CheckoutCancelContent() {
         <div className="bg-amber-50/80 border border-amber-200/60 rounded-2xl p-4 mb-8 text-left flex items-start gap-3">
           <ShieldAlert className="size-5 text-amber-600 shrink-0 mt-0.5" />
           <div className="text-xs sm:text-sm text-amber-900 leading-relaxed">
-            Nếu bạn gặp khó khăn trong quá trình chuyển khoản hoặc cần tư vấn thêm về khóa học, hãy liên hệ Hotline/Zalo hỗ trợ của EngNest để được trợ giúp 24/7.
+            Nếu bạn gặp khó khăn trong quá trình chuyển khoản hoặc cần tư vấn thêm về khóa học, hãy liên hệ Hotline hỗ trợ của EngNest để được trợ giúp 24/7.
           </div>
         </div>
 

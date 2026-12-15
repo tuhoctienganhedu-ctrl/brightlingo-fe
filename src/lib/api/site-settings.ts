@@ -226,7 +226,7 @@ export const DEFAULT_PUBLIC_SETTINGS: PublicSiteSettings = {
   community_members: SUPPORT_INFO.communityMembers || "12.000+",
   youtube_tiktok_url: "",
   company_name: "Hộ kinh doanh Giáo dục EngNest",
-  tax_id: "0109876543",
+  tax_id: "",
   company_address: "Cầu Giấy, Hà Nội",
   homepage_sections: DEFAULT_HOMEPAGE_SECTIONS,
   banners: [],
@@ -240,17 +240,18 @@ export const DEFAULT_PUBLIC_SETTINGS: PublicSiteSettings = {
   landing_content: DEFAULT_LANDING_CONTENT,
   meta_title: SITE_SETTINGS.meta_title,
   meta_description: SITE_SETTINGS.meta_description,
-  og_image: "",
+  og_image: "/images/ebook-cover.jpg",
   favicon: "/logo-tab-1.png",
-  google_site_verification: "",
+  google_site_verification: SITE_SETTINGS.google_site_verification,
   google_analytics_id: SITE_SETTINGS.google_analytics_tracking_id,
   gtm_id: "",
   facebook_pixel_id: "",
   send_purchase_event: true,
-  robots_txt: "User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /thanh-toan",
+  robots_txt:
+    "User-agent: *\nAllow: /\nDisallow: /checkout/\nDisallow: /tai-lieu/\nDisallow: /api/",
   noindex: false,
   primary_domain: SITE_SETTINGS.site_url,
-  www_redirect: "non-www",
+  www_redirect: "www",
   redirects_301: [],
   schema_organization: true,
   schema_course: true,
@@ -258,6 +259,28 @@ export const DEFAULT_PUBLIC_SETTINGS: PublicSiteSettings = {
   schema_breadcrumb: true,
   schema_article: false,
 };
+
+const LEGACY_DOMAIN_PATTERN =
+  /^https?:\/\/(?:www\.)?(?:engnest\.vn|brightlingo-fe(?:-[a-z0-9-]+)?\.vercel\.app|tuhoctienganh-edu\.vercel\.app)(?:\/.*)?$/i;
+
+const LEGACY_SUPPORT_EMAIL_PATTERN =
+  /^(?:hotro|support)@(?:engnest|brightlingo)\.vn$/i;
+
+export function normalizePrimaryDomain(raw?: string): string {
+  const clean = (raw || "").trim().replace(/\/+$/, "");
+  if (!clean || LEGACY_DOMAIN_PATTERN.test(clean)) {
+    return SITE_SETTINGS.site_url.replace(/\/+$/, "");
+  }
+  return clean;
+}
+
+function normalizeSupportEmail(raw?: string): string {
+  const clean = (raw || "").trim();
+  if (!clean || LEGACY_SUPPORT_EMAIL_PATTERN.test(clean)) {
+    return SUPPORT_INFO.email;
+  }
+  return clean;
+}
 
 export const siteSettingsApi = {
   getPublicSettings: async (options?: {
@@ -283,6 +306,16 @@ export const siteSettingsApi = {
           return {
             ...DEFAULT_PUBLIC_SETTINGS,
             ...data,
+            primary_domain: normalizePrimaryDomain(data.primary_domain),
+            support_email: normalizeSupportEmail(data.support_email),
+            google_analytics_id:
+              (data.google_analytics_id || "").trim() ||
+              SITE_SETTINGS.google_analytics_tracking_id,
+            google_site_verification:
+              (data.google_site_verification || "").trim() ||
+              SITE_SETTINGS.google_site_verification,
+            tax_id: "",
+            zalo_url: "",
             faqs_list: Array.isArray(data.faqs_list) ? data.faqs_list : [],
             homepage_sections: mergeHomepageSections(data.homepage_sections),
             active_banners: {
