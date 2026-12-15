@@ -68,7 +68,7 @@ export const PRIVACY_ARTICLES: PrivacyArticleData[] = [
     number: "03",
     title: "Thời Gian Lưu Trữ Dữ Liệu",
     paragraphs: [
-      "Thông tin cá nhân của học viên được lưu trữ trong suốt thời gian học viên sử dụng quyền truy cập tài liệu trọn đời trên hệ thống EngNest để phục vụ việc cấp lại link tải khi cần thiết. Học viên có thể yêu cầu xóa dữ liệu hoàn toàn bất cứ lúc nào thông qua gửi yêu cầu tới DPO.",
+      "Thông tin cá nhân của học viên được lưu trữ trong suốt thời gian học viên sử dụng quyền truy cập tài liệu trọn đời trên hệ thống EngNest để phục vụ việc cấp lại link tải khi cần thiết. Học viên có thể yêu cầu xóa dữ liệu hoàn toàn bất cứ lúc nào thông qua gửi yêu cầu tới bộ phận hỗ trợ.",
     ],
   },
   {
@@ -109,27 +109,9 @@ export const PRIVACY_ARTICLES: PrivacyArticleData[] = [
   {
     id: "bm-7",
     number: "07",
-    title: "Cam Kết Bảo Mật & Bộ Phận Phụ Trách (DPO)",
+    title: "Cam Kết Bảo Mật Dữ Liệu",
     paragraphs: [
-      "EngNest cam kết không bán, chia sẻ hoặc thương mại hóa thông tin học viên cho bất kỳ bên tiếp thị quảng cáo nào. Nếu quý học viên có thắc mắc hoặc muốn thực hiện quyền chủ thể dữ liệu, vui lòng liên hệ trực tiếp Bộ phận bảo vệ dữ liệu:",
-    ],
-    contactInfo: [
-      {
-        label: "Cán bộ bảo vệ dữ liệu (Data Protection Officer - DPO)",
-        value: "Engnest Education",
-      },
-      {
-        label: "Email chuyên trách DPO",
-        value: "tuhoctienganh.edu@gmail.com",
-      },
-      {
-        label: "Hotline / Zalo",
-        value: "0971449738",
-      },
-      {
-        label: "Địa chỉ",
-        value: "Trường Vinh, Nghệ An, Việt Nam.",
-      },
+      "EngNest cam kết không bán, chia sẻ hoặc thương mại hóa thông tin học viên cho bất kỳ bên tiếp thị quảng cáo nào. Nếu quý học viên có thắc mắc hoặc muốn thực hiện quyền chủ thể dữ liệu, vui lòng liên hệ trực tiếp bộ phận hỗ trợ qua Email hoặc Hotline trên hệ thống.",
     ],
   },
 ];

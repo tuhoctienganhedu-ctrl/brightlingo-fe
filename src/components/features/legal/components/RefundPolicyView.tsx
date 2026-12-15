@@ -53,7 +53,7 @@ export function RefundPolicyView() {
         <p>Để yêu cầu hoàn tiền, học viên vui lòng thực hiện các bước sau:</p>
         <ol className="list-decimal pl-5 space-y-2">
           <li>
-            Gửi email tới hộp thư hỗ trợ: <DynamicSupportEmail /> hoặc liên hệ Hotline/Zalo hỗ trợ.
+            Gửi email tới hộp thư hỗ trợ: <DynamicSupportEmail /> hoặc liên hệ Hotline hỗ trợ.
           </li>
           <li>
             Cung cấp thông tin: Mã đơn hàng (Order Code), Số điện thoại, Email đăng ký, Ảnh chụp biên lai chuyển tiền ngân hàng và Số tài khoản nhận hoàn tiền.

@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { cn } from "@/lib/utils";
-import { LifeBuoy, Mail, Phone, MapPin } from "lucide-react";
+import { LifeBuoy, Mail, Phone } from "lucide-react";
 import { useSupportContact } from "@/components/common/SupportContactLinks";
 import type { PolicyTab } from "./PolicyTabSwitcher";
 import { TERMS_TOC } from "../data/terms.data";
@@ -117,7 +117,7 @@ export function PolicySidebar({
           </div>
           <div>
             <h3 className="text-sm font-bold leading-tight">
-              Hỗ trợ pháp lý & DPO
+              Hỗ trợ chính sách
             </h3>
             <p className="text-xs text-blue-100">
               Đội ngũ pháp chế & bảo vệ dữ liệu 24/7
@@ -149,15 +149,6 @@ export function PolicySidebar({
             <div className="flex items-center gap-2 bg-black/10 px-3 py-2 rounded-lg backdrop-blur-sm min-w-0">
               <Mail className="size-3.5 text-blue-200 shrink-0" />
               <span className="text-blue-200 shrink-0">CSKH:</span>
-              <a href={`mailto:${email}`} className="font-medium hover:underline truncate">
-                {email}
-              </a>
-            </div>
-          )}
-          {email && (
-            <div className="flex items-center gap-2 bg-black/10 px-3 py-2 rounded-lg backdrop-blur-sm min-w-0">
-              <MapPin className="size-3.5 text-blue-200 shrink-0" />
-              <span className="text-blue-200 shrink-0">DPO:</span>
               <a href={`mailto:${email}`} className="font-medium hover:underline truncate">
                 {email}
               </a>

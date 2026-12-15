@@ -225,9 +225,9 @@ export const DEFAULT_PUBLIC_SETTINGS: PublicSiteSettings = {
   community_group_name: SUPPORT_INFO.communityGroupName,
   community_members: SUPPORT_INFO.communityMembers || "12.000+",
   youtube_tiktok_url: "",
-  company_name: "Hộ kinh doanh Giáo dục EngNest",
+  company_name: "",
   tax_id: "",
-  company_address: "Cầu Giấy, Hà Nội",
+  company_address: "",
   homepage_sections: DEFAULT_HOMEPAGE_SECTIONS,
   banners: [],
   active_banners: {
@@ -314,7 +314,9 @@ export const siteSettingsApi = {
             google_site_verification:
               (data.google_site_verification || "").trim() ||
               SITE_SETTINGS.google_site_verification,
+            company_name: "",
             tax_id: "",
+            company_address: "",
             zalo_url: "",
             faqs_list: Array.isArray(data.faqs_list) ? data.faqs_list : [],
             homepage_sections: mergeHomepageSections(data.homepage_sections),
