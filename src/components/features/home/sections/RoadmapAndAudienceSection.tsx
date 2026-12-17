@@ -142,7 +142,14 @@ export function RoadmapAndAudienceSection({
           </div>
 
           {visibleRoutineSlots.length > 0 && (
-            <div className="mt-8 grid grid-cols-1 gap-5 md:grid-cols-3 lg:gap-6">
+            <div
+              className={cn(
+                "mt-8 grid grid-cols-1 gap-5 lg:gap-6",
+                visibleRoutineSlots.length === 2
+                  ? "md:grid-cols-2"
+                  : "md:grid-cols-3",
+              )}
+            >
               {visibleRoutineSlots.map((slot) => (
                 <div
                   key={slot.id}
@@ -154,9 +161,9 @@ export function RoadmapAndAudienceSection({
                   <ul className="mt-4 space-y-2.5">
                     {slot.activities
                       .filter((activity) => activity.trim())
-                      .map((activity) => (
+                      .map((activity, actIdx) => (
                         <li
-                          key={activity}
+                          key={`${slot.id}-act-${actIdx}`}
                           className="flex items-start gap-2.5 text-[15px] leading-relaxed text-ink"
                         >
                           <Check

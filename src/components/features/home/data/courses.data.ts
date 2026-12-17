@@ -39,6 +39,8 @@ export interface Course {
   image: StaticImageData | string;
   price: number;
   originalPrice?: number;
+  /** Nhãn ưu đãi giá từ CMS (VD: "Ưu đãi ra mắt:"), fallback mặc định khi trống */
+  promoLabel?: string;
   categoryId: string; // Khóa ngoại dùng để filter và map API sau này
   badge?: CourseBadge;
   /** Nhãn định dạng hiển thị trên ảnh bìa, VD: "42 video · PDF · Audio" */
@@ -69,6 +71,18 @@ export const COURSE_CATEGORIES: readonly CourseCategory[] = [
   { id: "exam-prep", name: "Luyện thi IELTS & TOEIC" },
   { id: "grammar-foundation", name: "Ngữ pháp & Nền tảng" },
 ] as const;
+
+export const DEFAULT_PROMO_LABEL = "Ưu đãi ra mắt:";
+
+/**
+ * Chuẩn hóa nhãn ưu đãi giá hiển thị trước số tiền bán:
+ * - Fallback về "Ưu đãi ra mắt:" khi null/rỗng
+ * - Luôn có đúng 1 dấu ":" ở cuối để tránh lặp "::"
+ */
+export function resolvePromoLabel(raw?: string | null): string {
+  const normalized = (raw || "").trim().replace(/:+$/, "").trim();
+  return `${normalized || "Ưu đãi ra mắt"}:`;
+}
 
 /**
  * Format giá tiền sang đơn vị VNĐ (VD: 10.000đ)

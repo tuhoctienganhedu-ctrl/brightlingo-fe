@@ -172,7 +172,18 @@ export function EbookLandingDetailContent({
                   </span>
                 </summary>
                 <div className="px-4 pb-3.5 pl-14 text-sm leading-relaxed text-muted-foreground">
-                  {chapter.summary}
+                  {chapter.summary?.trim() && <p>{chapter.summary}</p>}
+                  {Array.isArray(chapter.subItems) &&
+                    chapter.subItems.some((item) => item.trim()) && (
+                      <ul className="mt-2 list-disc space-y-1 pl-5 text-ink/90">
+                        {chapter.subItems
+                          .map((item) => item.trim())
+                          .filter(Boolean)
+                          .map((subItem, subIdx) => (
+                            <li key={`${chapter.id}-sub-${subIdx}`}>{subItem}</li>
+                          ))}
+                      </ul>
+                    )}
                 </div>
               </details>
             ))}

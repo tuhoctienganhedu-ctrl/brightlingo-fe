@@ -9,6 +9,7 @@ import {
   formatCurrencyVND,
   getProductDetailHref,
   isEbookProduct,
+  resolvePromoLabel,
 } from "../data/courses.data";
 import fallbackCourseImg from "@/assets/images/khoa-hoc-images-1.jpg";
 
@@ -26,6 +27,10 @@ export function CourseCard({
   const href = getProductDetailHref(course);
   const isEbook = isEbookProduct(course);
   const typeLabel = isEbook ? "Ebook" : "Khóa học";
+  const hasDiscount = Boolean(
+    course.originalPrice && course.originalPrice > course.price,
+  );
+  const promoLabel = resolvePromoLabel(course.promoLabel);
   const [hasError, setHasError] = React.useState(false);
   const imgSrc = hasError || !course.image ? fallbackCourseImg : course.image;
 
@@ -86,16 +91,29 @@ export function CourseCard({
         </p>
 
         <div className="mt-auto pt-5">
-          <div className="flex items-baseline gap-2">
-            <span className="text-2xl font-bold text-price">
+          {hasDiscount ? (
+            <div className="flex flex-col gap-0.5">
+              <div className="flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5">
+                <span className="text-sm font-semibold text-ink">
+                  {promoLabel}
+                </span>
+                <span className="text-2xl font-bold leading-tight text-price">
+                  {formatCurrencyVND(course.price)}
+                </span>
+              </div>
+              <p className="text-sm text-muted-foreground">
+                (Giá gốc{" "}
+                <span className="line-through">
+                  {formatCurrencyVND(course.originalPrice!)}
+                </span>
+                )
+              </p>
+            </div>
+          ) : (
+            <p className="text-2xl font-bold leading-tight text-price">
               {formatCurrencyVND(course.price)}
-            </span>
-            {course.originalPrice && course.originalPrice > course.price && (
-              <span className="text-sm text-muted-foreground line-through">
-                {formatCurrencyVND(course.originalPrice)}
-              </span>
-            )}
-          </div>
+            </p>
+          )}
           <Link
             href={href}
             aria-label={`Xem chi tiết ${typeLabel.toLowerCase()} ${course.title}`}

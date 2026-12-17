@@ -5,6 +5,7 @@ import { ArrowRight, Check, Phone, QrCode } from "lucide-react";
 import {
   formatCurrencyVND,
   isEbookProduct,
+  resolvePromoLabel,
 } from "@/components/features/home/data/courses.data";
 import { SUPPORT_INFO } from "@/lib/constants/site-config";
 import type { CourseDetail } from "../types";
@@ -31,6 +32,8 @@ export function CoursePurchaseSection({
   hotline,
 }: CoursePurchaseSectionProps) {
   const savings = course.originalPrice - course.price;
+  const hasDiscount = savings > 0;
+  const promoLabel = resolvePromoLabel(course.promoLabel);
   const isEbook = isEbookProduct(course);
   const buyButtonLabel = isEbook ? "Mua Ebook ngay" : "Mua khóa học";
   const resolvedHotline = (hotline || "").trim() || SUPPORT_INFO.hotline;
@@ -40,16 +43,33 @@ export function CoursePurchaseSection({
       {/* Desktop sidebar */}
       <aside className="hidden flex-col gap-4 lg:sticky lg:top-24 lg:flex">
         <div className="rounded-2xl border border-border bg-white p-6 shadow-lg">
-          <p className="text-[38px] font-bold leading-none text-price">{formatCurrencyVND(course.price)}</p>
-          {savings > 0 && (
-            <div className="mt-2 flex flex-wrap items-center gap-2">
-              <span className="text-base text-muted-foreground line-through">
-                {formatCurrencyVND(course.originalPrice)}
-              </span>
-              <span className="rounded-md bg-[#FCE9D8] px-2 py-0.5 text-sm font-semibold text-price">
-                Tiết kiệm {formatCurrencyVND(savings)}
-              </span>
+          {hasDiscount ? (
+            <div>
+              <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+                <span className="text-[15px] font-semibold text-ink">
+                  {promoLabel}
+                </span>
+                <span className="text-[34px] font-bold leading-none text-price">
+                  {formatCurrencyVND(course.price)}
+                </span>
+              </div>
+              <div className="mt-2 flex flex-wrap items-center gap-2">
+                <span className="text-sm text-muted-foreground">
+                  (Giá gốc{" "}
+                  <span className="line-through">
+                    {formatCurrencyVND(course.originalPrice)}
+                  </span>
+                  )
+                </span>
+                <span className="rounded-md bg-[#FCE9D8] px-2 py-0.5 text-xs font-semibold text-price">
+                  Tiết kiệm {formatCurrencyVND(savings)}
+                </span>
+              </div>
             </div>
+          ) : (
+            <p className="text-[38px] font-bold leading-none text-price">
+              {formatCurrencyVND(course.price)}
+            </p>
           )}
 
           <ul className="mt-5 space-y-2.5">
@@ -90,19 +110,36 @@ export function CoursePurchaseSection({
 
       {/* Mobile sticky bar */}
       <div className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-white px-4 py-3 shadow-[0_-4px_16px_rgba(29,42,46,0.08)] lg:hidden">
-        <div className="mx-auto flex max-w-xl items-center justify-between gap-4">
-          <div>
-            <p className="text-2xl font-bold leading-none text-price">{formatCurrencyVND(course.price)}</p>
-            {savings > 0 && (
-              <p className="mt-1 text-sm text-muted-foreground line-through">
-                {formatCurrencyVND(course.originalPrice)}
+        <div className="mx-auto flex max-w-xl items-center justify-between gap-3">
+          <div className="min-w-0">
+            {hasDiscount ? (
+              <>
+                <p className="flex flex-wrap items-baseline gap-x-1 leading-tight">
+                  <span className="text-xs font-semibold text-ink">
+                    {promoLabel}
+                  </span>
+                  <span className="text-xl font-bold text-price">
+                    {formatCurrencyVND(course.price)}
+                  </span>
+                </p>
+                <p className="mt-0.5 text-xs text-muted-foreground">
+                  (Giá gốc{" "}
+                  <span className="line-through">
+                    {formatCurrencyVND(course.originalPrice)}
+                  </span>
+                  )
+                </p>
+              </>
+            ) : (
+              <p className="text-2xl font-bold leading-none text-price">
+                {formatCurrencyVND(course.price)}
               </p>
             )}
           </div>
           <button suppressHydrationWarning
             type="button"
             onClick={onBuy}
-            className="flex h-14 flex-1 items-center justify-center rounded-lg bg-primary px-5 text-lg font-semibold text-white cursor-pointer"
+            className="flex h-12 shrink-0 items-center justify-center rounded-lg bg-primary px-5 text-base font-semibold text-white cursor-pointer sm:h-14 sm:px-6 sm:text-lg"
           >
             {buyButtonLabel}
           </button>

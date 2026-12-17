@@ -37,7 +37,7 @@ export const DEFAULT_FAQ_ITEMS: readonly FaqItem[] = [
     id: "faq-american-accent",
     question: "Mình có bắt buộc phải nói giọng Mỹ không?",
     answer:
-      "Không. Sách thiên về giọng Mỹ vì tác giả nói giọng Mỹ, nhưng bạn có thể học bất kỳ accent nào. Mục tiêu quan trọng nhất là nói rõ ràng, chính xác, và hiểu mọi thứ bạn nghe mà không cần phụ đề. Nếu muốn đi xa hơn về giọng Mỹ, bạn có khóa phát âm đi kèm làm quà tặng.",
+      "Không. Sách thiên về giọng Mỹ vì tác giả nói giọng Mỹ, nhưng bạn có thể học bất kỳ accent nào. Mục tiêu quan trọng nhất là nói rõ ràng, chính xác, và hiểu phần lớn nội dung bạn nghe mà không cần phụ đề. Nếu muốn đi xa hơn về giọng Mỹ, bạn có khóa phát âm đi kèm làm quà tặng.",
   },
   {
     id: "faq-shy-speaking",

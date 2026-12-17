@@ -2,8 +2,10 @@ import Link from "next/link";
 import { ArrowRight, Check, ChevronDown } from "lucide-react";
 import { Container } from "@/components/common/Container";
 import {
+  buildLegacyPreviewSections,
   DEFAULT_LANDING_CONTENT,
   type LandingContentConfig,
+  type PreviewSectionItem,
 } from "../data/landing-content.data";
 
 export interface BookContentAndGiftsSectionProps {
@@ -87,7 +89,18 @@ export function BookContentAndGiftsSection({
                     </span>
                   </summary>
                   <div className="px-5 pb-5 pl-14 text-[15px] leading-relaxed text-muted-foreground sm:pl-[84px] lg:text-base">
-                    {chapter.summary}
+                    {chapter.summary?.trim() && <p>{chapter.summary}</p>}
+                    {Array.isArray(chapter.subItems) &&
+                      chapter.subItems.some((item) => item.trim()) && (
+                        <ul className="mt-2.5 list-disc space-y-1 pl-5 text-ink/90">
+                          {chapter.subItems
+                            .map((item) => item.trim())
+                            .filter(Boolean)
+                            .map((subItem, subIdx) => (
+                              <li key={`${chapter.id}-sub-${subIdx}`}>{subItem}</li>
+                            ))}
+                        </ul>
+                      )}
                   </div>
                 </details>
               ))}
@@ -122,87 +135,164 @@ export function BookContentAndGiftsSection({
               {content.previewChapterTitle}
             </h3>
 
-            <div className="mt-5 space-y-4 text-base leading-relaxed text-ink lg:text-[17px]">
-              {content.previewIntroParagraphs
-                .filter((text) => text.trim())
-                .map((paragraph) => (
-                  <p key={paragraph}>{paragraph}</p>
-                ))}
-            </div>
+            {(() => {
+              const introParagraphs = (content.previewIntroParagraphs || [])
+                .map((text) => text.trim())
+                .filter(Boolean);
+              const highlightsList = (content.previewHighlightsList || [])
+                .map((point) => point.trim())
+                .filter(Boolean);
+              const resolvedSections: PreviewSectionItem[] = Array.isArray(
+                content.previewSections,
+              )
+                ? content.previewSections
+                : buildLegacyPreviewSections(content);
 
-            {content.previewHighlightsList.length > 0 && (
-              <div className="mt-7 rounded-2xl bg-mint p-5 sm:p-6">
-                <p className="font-bold text-primary">
-                  {content.previewHighlightsTitle}
-                </p>
-                <ul className="mt-2.5 list-disc space-y-1.5 pl-5 text-[15px] leading-relaxed text-ink lg:text-base">
-                  {content.previewHighlightsList
-                    .filter((point) => point.trim())
-                    .map((point) => (
-                      <li key={point}>{point}</li>
-                    ))}
-                </ul>
-              </div>
-            )}
+              const renderSectionBody = (
+                sec: PreviewSectionItem,
+                insideDetails: boolean,
+              ) => {
+                const title = (sec.title || "").trim();
+                const lead = (sec.lead || "").trim();
+                const listIntro = (sec.listIntro || "").trim();
+                const bullets = (sec.bullets || [])
+                  .map((b) => b.trim())
+                  .filter(Boolean);
+                const closing = (sec.closingParagraphs || [])
+                  .map((p) => p.trim())
+                  .filter(Boolean);
+                const calloutHeading = (sec.calloutHeading || "").trim();
+                const calloutIntro = (sec.calloutIntro || "").trim();
+                const calloutBullets = (sec.calloutBullets || [])
+                  .map((b) => b.trim())
+                  .filter(Boolean);
 
-            <h4 className="mt-8 text-xl font-bold text-ink sm:text-2xl">
-              {content.previewSection11Title}
-            </h4>
-            <p className="mt-3 text-base leading-relaxed text-ink lg:text-[17px]">
-              {content.previewSection11Lead}
-            </p>
-            <p className="mt-4 text-base leading-relaxed text-ink lg:text-[17px]">
-              {content.previewSection11ListIntro}
-            </p>
-            <ul className="mt-2 list-disc space-y-1.5 pl-5 text-base leading-relaxed text-ink lg:text-[17px]">
-              {content.previewSection11Bullets
-                .filter((bullet) => bullet.trim())
-                .map((bullet) => (
-                  <li key={bullet}>{bullet}</li>
-                ))}
-            </ul>
+                return (
+                  <>
+                    {title && (
+                      <h4
+                        className={
+                          insideDetails
+                            ? "text-xl font-bold text-ink sm:text-2xl"
+                            : "mt-8 text-xl font-bold text-ink sm:text-2xl"
+                        }
+                      >
+                        {title}
+                      </h4>
+                    )}
+                    {lead && (
+                      <p className="mt-3 text-base leading-relaxed text-ink lg:text-[17px]">
+                        {lead}
+                      </p>
+                    )}
+                    {listIntro && (
+                      <p className="mt-4 text-base leading-relaxed text-ink lg:text-[17px]">
+                        {listIntro}
+                      </p>
+                    )}
+                    {bullets.length > 0 && (
+                      <ul className="mt-2 list-disc space-y-1.5 pl-5 text-base leading-relaxed text-ink lg:text-[17px]">
+                        {bullets.map((bullet, bIndex) => (
+                          <li key={`${sec.id}-b-${bIndex}`}>{bullet}</li>
+                        ))}
+                      </ul>
+                    )}
+                    {closing.length > 0 && (
+                      <div className="mt-4 space-y-4 text-base leading-relaxed text-ink lg:text-[17px]">
+                        {closing.map((paragraph, pIndex) => (
+                          <p key={`${sec.id}-p-${pIndex}`}>{paragraph}</p>
+                        ))}
+                      </div>
+                    )}
+                    {calloutHeading && (
+                      <h5 className="mt-7 text-lg font-bold text-primary">
+                        {calloutHeading}
+                      </h5>
+                    )}
+                    {calloutIntro && (
+                      <p className="mt-2 text-base leading-relaxed text-ink lg:text-[17px]">
+                        {calloutIntro}
+                      </p>
+                    )}
+                    {calloutBullets.length > 0 && (
+                      <ul className="mt-2 list-disc space-y-1.5 pl-5 text-base leading-relaxed text-ink lg:text-[17px]">
+                        {calloutBullets.map((goal, gIndex) => (
+                          <li key={`${sec.id}-g-${gIndex}`}>{goal}</li>
+                        ))}
+                      </ul>
+                    )}
+                  </>
+                );
+              };
 
-            <div className="mt-4 space-y-4 text-base leading-relaxed text-ink lg:text-[17px]">
-              {content.previewSection11ClosingParagraphs
-                .filter((text) => text.trim())
-                .map((paragraph) => (
-                  <p key={paragraph}>{paragraph}</p>
-                ))}
-            </div>
+              return (
+                <>
+                  {introParagraphs.length > 0 && (
+                    <div className="mt-5 space-y-4 text-base leading-relaxed text-ink lg:text-[17px]">
+                      {introParagraphs.map((paragraph, index) => (
+                        <p key={`${index}-${paragraph}`}>{paragraph}</p>
+                      ))}
+                    </div>
+                  )}
 
-            <h5 className="mt-7 text-lg font-bold text-primary">
-              {content.previewGoalHeading}
-            </h5>
-            <p className="mt-2 text-base leading-relaxed text-ink lg:text-[17px]">
-              {content.previewGoalIntro}
-            </p>
-            <ul className="mt-2 list-disc space-y-1.5 pl-5 text-base leading-relaxed text-ink lg:text-[17px]">
-              {content.previewGoalBullets
-                .filter((goal) => goal.trim())
-                .map((goal) => (
-                  <li key={goal}>{goal}</li>
-                ))}
-            </ul>
+                  {highlightsList.length > 0 && (
+                    <div className="mt-7 rounded-2xl bg-mint p-5 sm:p-6">
+                      {content.previewHighlightsTitle?.trim() && (
+                        <p className="font-bold text-primary">
+                          {content.previewHighlightsTitle}
+                        </p>
+                      )}
+                      <ul className="mt-2.5 list-disc space-y-1.5 pl-5 text-[15px] leading-relaxed text-ink lg:text-base">
+                        {highlightsList.map((point, index) => (
+                          <li key={`${index}-${point}`}>{point}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
 
-            {content.previewSection12Body.trim() && (
-              <details className="ebook-disclosure group mt-7 border-t border-border pt-6">
-                <summary className="inline-flex min-h-12 cursor-pointer items-center gap-2 rounded-lg border-[1.5px] border-primary bg-white px-5 text-base font-semibold text-primary transition-colors hover:bg-mint select-none">
-                  <ChevronDown
-                    className="size-4 shrink-0 transition-transform duration-200 -rotate-90 group-open:rotate-0"
-                    aria-hidden="true"
-                  />
-                  <span>{content.previewExpandLabel}</span>
-                </summary>
-                <div className="mt-5">
-                  <h4 className="text-xl font-bold text-ink sm:text-2xl">
-                    {content.previewSection12Title}
-                  </h4>
-                  <p className="mt-3 text-base leading-relaxed text-ink lg:text-[17px]">
-                    {content.previewSection12Body}
-                  </p>
-                </div>
-              </details>
-            )}
+                  {resolvedSections.map((sec) => {
+                    const hasAnyContent =
+                      Boolean(sec.title?.trim()) ||
+                      Boolean(sec.lead?.trim()) ||
+                      (sec.bullets || []).some((b) => b.trim()) ||
+                      (sec.closingParagraphs || []).some((p) => p.trim()) ||
+                      Boolean(sec.calloutHeading?.trim()) ||
+                      Boolean(sec.calloutIntro?.trim()) ||
+                      (sec.calloutBullets || []).some((g) => g.trim());
+
+                    if (!hasAnyContent) return null;
+
+                    if (sec.isCollapsible) {
+                      return (
+                        <details
+                          key={sec.id}
+                          className="ebook-disclosure group mt-7 border-t border-border pt-6"
+                        >
+                          <summary className="inline-flex min-h-12 cursor-pointer items-center gap-2 rounded-lg border-[1.5px] border-primary bg-white px-5 text-base font-semibold text-primary transition-colors hover:bg-mint select-none">
+                            <ChevronDown
+                              className="size-4 shrink-0 transition-transform duration-200 -rotate-90 group-open:rotate-0"
+                              aria-hidden="true"
+                            />
+                            <span>
+                              {sec.expandLabel?.trim() ||
+                                content.previewExpandLabel ||
+                                "Đọc tiếp"}
+                            </span>
+                          </summary>
+                          <div className="mt-5">
+                            {renderSectionBody(sec, true)}
+                          </div>
+                        </details>
+                      );
+                    }
+
+                    return (
+                      <div key={sec.id}>{renderSectionBody(sec, false)}</div>
+                    );
+                  })}
+                </>
+              );
+            })()}
           </article>
 
           <div className="mt-8 text-center">

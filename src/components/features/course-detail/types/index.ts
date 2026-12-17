@@ -51,6 +51,7 @@ export interface CourseDetail {
   price: number;
   originalPrice: number;
   discountPercent: number;
+  promoLabel?: string;
   image: StaticImageData | string;
   videoDemoTitle: string;
   videoDemoDuration: string;
